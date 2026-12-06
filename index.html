@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>下午實作講義｜智慧家庭工作台</title>
+<meta name="description" content="12/12 GAS 工作坊下午：用 AI Agent 一步一步做出智慧家庭工作台。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Outfit:wght@600;800&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* 色票與元件沿用成品 src/Styles.html：米白紙、墨色粗框、珊瑚／黃／薄荷／薰衣草磁鐵卡。 */
+:root {
+  --paper: #FFFBF5; --card: #FFFFFF; --ink: #1D1B2F; --muted: #6A6680; --line: #1D1B2F;
+  --coral: #FF8A73; --coral-ink: #3D0E06; --coral-pale: #FFE1DA;
+  --yellow: #FFD447; --yellow-ink: #4A3600; --yellow-pale: #FFF0B8;
+  --mint: #6FE3B8; --mint-ink: #0A3D2C; --mint-pale: #D5F6E9;
+  --lavender: #C2B8FF; --lavender-ink: #221A5C; --lavender-pale: #E6E1FF;
+  --code-bg: #1D1B2F; --code-fg: #F3EEFF; --code-dim: #9C97B8;
+  --r: 22px;
+  --f-display: "Outfit", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --f-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 84px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 500 17px/1.75 var(--f-body); }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 max(18px, env(safe-area-inset-left)) 0 max(18px, env(safe-area-inset-right)); }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 900; line-height: 1.25; margin: 0; text-wrap: balance; }
+h2 { font-size: clamp(26px, 4vw, 34px); letter-spacing: -.01em; }
+h3 { font-size: 19px; margin: 28px 0 10px; }
+p { margin: 0 0 12px; }
+a { color: inherit; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; }
+code { font-family: var(--f-mono); font-size: .88em; background: var(--yellow-pale); padding: 1px 6px; border-radius: 6px; word-break: break-all; }
+kbd { font-family: var(--f-mono); font-size: .85em; border: 2px solid var(--ink); border-radius: 8px; padding: 0 6px; background: var(--card); }
+.muted { color: var(--muted); }
+button { font: inherit; }
+
+/* 頁首 */
+.hero { padding: 40px 0 24px; }
+.eyebrow { font: 800 13px/1 var(--f-display); letter-spacing: .14em; color: var(--muted); }
+.hero h1 { font-size: clamp(32px, 6vw, 52px); margin: 12px 0 14px; }
+.hero h1 .hl { background: linear-gradient(transparent 58%, var(--yellow) 58% 92%, transparent 92%); }
+.hero .lede { color: var(--muted); max-width: 36em; font-size: 18px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 22px; }
+.seg-btns { display: inline-flex; border: 2px solid var(--ink); border-radius: 999px; padding: 4px; background: var(--card); gap: 4px; }
+.seg-btns button { min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); padding: 6px 16px; font-weight: 800; cursor: pointer; }
+.seg-btns button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.meter { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; }
+.meter-bar { width: 140px; height: 14px; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; background: var(--card); }
+.meter-bar span { display: block; height: 100%; width: 0; background: var(--mint); transition: width .3s; }
+
+/* 章節導覽 */
+.jump { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(6px); border-bottom: 2px solid var(--ink); }
+.jump .wrap { display: flex; gap: 8px; overflow-x: auto; padding-top: 10px; padding-bottom: 10px; scrollbar-width: thin; }
+.jump a { flex: none; text-decoration: none; border: 2px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-weight: 800; font-size: 15px; background: var(--card); min-height: 40px; display: inline-flex; align-items: center; }
+.jump a.on { background: var(--yellow); }
+
+/* 今日進度卡（仿成品首頁深色卡） */
+.today { background: var(--ink); color: var(--paper); border-radius: 30px; padding: 26px 26px 18px; margin: 10px 0 18px; }
+.today h2 { font-size: 18px; color: #CFCBE6; font-weight: 800; }
+.today .big { font: 800 clamp(20px, 3.4vw, 26px)/1.4 var(--f-body); margin: 8px 0 16px; }
+.today .big b { font: 800 48px/1 var(--f-display); color: var(--yellow); margin-right: 6px; }
+.tl { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.tl li { display: grid; grid-template-columns: 24px 36px 1fr auto; gap: 10px; align-items: center; border-top: 1px dashed #4A4766; padding: 8px 0; }
+.tl .min { font: 800 15px var(--f-display); color: var(--yellow); }
+.tl input { width: 22px; height: 22px; margin: 0; accent-color: var(--yellow); cursor: pointer; }
+.tl li.checked > a { opacity: .55; }
+.tl .gets { justify-self: end; }
+.tl .get { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border: 1.5px solid #CFCBE6; border-radius: 999px; font: 800 13px var(--f-display); color: var(--paper); }
+.tl .get[aria-disabled="true"] { border-style: dashed; }
+.list-note { margin: 10px 0 0; font-size: 14px; color: #CFCBE6; }
+.swap { margin-top: 14px; padding: 2px 16px 10px; border-radius: 18px; background: var(--paper); color: var(--ink); }
+.swap h3 { margin-top: 14px; }
+.to-list { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 20; display: inline-flex; align-items: center; min-height: 46px; padding: 0 18px; border: 2px solid var(--ink); border-radius: 999px; background: var(--yellow); color: var(--yellow-ink); font-weight: 800; text-decoration: none; box-shadow: 0 2px 0 var(--ink); }
+.to-list[hidden] { display: none; }
+.float-route { position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 58px); z-index: 20; box-shadow: 0 2px 0 var(--ink); }
+.float-route[hidden] { display: none; }
+main { padding-bottom: 130px; }
+.tl a { text-decoration: none; }
+
+/* 磁鐵卡 */
+.magnets { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 14px 0; }
+.magnet { border-radius: var(--r); padding: 18px; border: 2px solid var(--ink); }
+.magnet b { display: block; font: 900 18px/1.3 var(--f-body); margin-bottom: 4px; }
+.magnet:nth-child(4n+1) { background: var(--coral); color: var(--coral-ink); transform: rotate(-.6deg); }
+.magnet:nth-child(4n+2) { background: var(--yellow); color: var(--yellow-ink); transform: rotate(.5deg); }
+.magnet:nth-child(4n+3) { background: var(--mint); color: var(--mint-ink); transform: rotate(.4deg); }
+.magnet:nth-child(4n+4) { background: var(--lavender); color: var(--lavender-ink); transform: rotate(-.4deg); }
+
+/* 章節 */
+.seg { padding: 46px 0 10px; border-top: 2px dashed #D9D3C6; }
+.seg-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.badge { display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: 999px; border: 2px solid var(--ink); font: 800 14px var(--f-display); background: var(--card); }
+.badge.time { background: var(--yellow); color: var(--yellow-ink); border-color: var(--yellow-ink); }
+.badge.cp { background: var(--lavender); color: var(--lavender-ink); border-color: var(--lavender-ink); }
+.badge.demo { background: var(--mint); color: var(--mint-ink); border-color: var(--mint-ink); }
+.seg > .wrap > .lede { color: var(--muted); max-width: 40em; margin-top: 10px; }
+.goal { border: 2px solid var(--ink); border-radius: var(--r); background: var(--card); padding: 14px 18px; margin: 16px 0; display: grid; gap: 4px; }
+.goal b { font-family: var(--f-display); }
+
+/* 步驟 */
+.steps { list-style: none; counter-reset: step; margin: 18px 0; padding: 0; display: grid; gap: 14px; }
+.steps > li { counter-increment: step; position: relative; background: var(--card); border: 2px solid var(--ink); border-radius: var(--r); padding: 16px 18px 14px 66px; }
+.steps > li::before { content: counter(step); position: absolute; left: 14px; top: 14px; width: 38px; height: 38px; border-radius: 12px; background: var(--ink); color: var(--paper); display: grid; place-items: center; font: 800 18px var(--f-display); }
+.steps > li > b:first-child { display: block; font-size: 18px; margin-bottom: 4px; }
+.steps ul { margin: 6px 0; padding-left: 20px; }
+.who { display: inline-block; font: 800 12px var(--f-display); letter-spacing: .08em; padding: 1px 8px; border-radius: 6px; margin-right: 6px; vertical-align: 2px; }
+.who.t { background: var(--mint-pale); color: var(--mint-ink); }
+.who.you { background: var(--coral-pale); color: #8A2412; }
+
+/* 提示詞 */
+.prompt { position: relative; margin: 10px 0; border-radius: 16px; background: var(--code-bg); color: var(--code-fg); }
+.prompt .label { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px 0 16px; font: 800 13px var(--f-display); color: var(--code-dim); letter-spacing: .06em; }
+.prompt pre { margin: 0; padding: 8px 16px 16px; white-space: pre-wrap; word-break: break-word; font: 500 15px/1.7 var(--f-body); }
+.fill { background: var(--yellow); color: var(--yellow-ink); border-radius: 4px; padding: 0 4px; }
+.copy { min-height: 36px; border: 2px solid var(--code-fg); background: transparent; color: var(--code-fg); border-radius: 999px; padding: 2px 14px; font-weight: 800; font-size: 14px; cursor: pointer; }
+.copy.done { background: var(--mint); color: var(--mint-ink); border-color: var(--mint); }
+.cmd { font-family: var(--f-mono); font-size: 14px; }
+
+/* 路線 */
+.route { border-radius: 16px; padding: 12px 16px; margin: 10px 0; border: 2px dashed var(--ink); }
+.route::before { display: block; font: 800 13px var(--f-display); letter-spacing: .06em; margin-bottom: 4px; }
+.only-main::before { content: "主線｜Agent＋clasp"; color: var(--lavender-ink); }
+.only-backup::before { content: "備援｜AI 對話＋網頁編輯器"; color: #8A2412; }
+.only-main { background: var(--lavender-pale); }
+.only-backup { background: var(--coral-pale); }
+body.backup .only-main, body:not(.backup) .only-backup, body.backup .m-only, body:not(.backup) .b-only { display: none; }
+
+/* 驗收表 */
+.verify { width: 100%; border-collapse: separate; border-spacing: 0; margin: 12px 0; border: 2px solid var(--ink); border-radius: 18px; overflow: hidden; background: var(--card); font-size: 16px; }
+.verify th, .verify td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid #E6E0D4; }
+.verify thead th { background: var(--ink); color: var(--paper); font-size: 14px; font-family: var(--f-display); }
+.verify tr:last-child td { border-bottom: 0; }
+.compare { width: 100%; border-collapse: separate; border-spacing: 0; margin: 14px 0 8px; border: 2px solid var(--ink); border-radius: 18px; overflow: hidden; background: var(--card); font-size: 16px; }
+.compare th, .compare td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid #E6E0D4; }
+.compare thead th { background: var(--ink); color: var(--paper); font-size: 14px; font-family: var(--f-display); white-space: nowrap; }
+.compare td:first-child { font-weight: 800; white-space: nowrap; }
+.compare tr:last-child td { border-bottom: 0; }
+@media (max-width: 640px) { .compare { font-size: 14px; } .compare th, .compare td { padding: 8px 6px; } }
+.verify td.ok { background: #F3FCF8; }
+.verify td.no { background: #FFF6F3; }
+.verify td.chk { width: 52px; text-align: center; }
+.verify input[type=checkbox], .list input[type=checkbox] { width: 26px; height: 26px; accent-color: var(--ink); cursor: pointer; }
+.verify tr.checked td:not(.chk) { opacity: .55; }
+.silent { display: inline-block; font: 800 12px var(--f-display); background: var(--yellow); color: var(--yellow-ink); border-radius: 6px; padding: 0 6px; margin-left: 4px; }
+
+/* 清單、提醒、卡住 */
+.list { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 8px; }
+.list li { display: flex; gap: 12px; align-items: flex-start; background: var(--card); border: 2px solid var(--ink); border-radius: 16px; padding: 10px 14px; }
+.list li.checked { background: var(--mint-pale); }
+.note { border-left: 6px solid var(--lavender); background: var(--lavender-pale); color: var(--lavender-ink); border-radius: 0 14px 14px 0; padding: 10px 14px; margin: 12px 0; }
+.warn { border-left: 6px solid var(--coral); background: var(--coral-pale); color: #5A1607; border-radius: 0 14px 14px 0; padding: 10px 14px; margin: 12px 0; }
+details.stuck { border: 2px solid var(--ink); border-radius: 18px; background: var(--card); margin: 12px 0; }
+details.stuck > summary { cursor: pointer; padding: 10px 16px; font-weight: 800; min-height: 44px; display: flex; align-items: center; }
+details.stuck > div { padding: 0 16px 12px; }
+details.stuck table { width: 100%; border-collapse: collapse; font-size: 15px; }
+details.stuck td { border-top: 1px solid #E6E0D4; padding: 8px 6px; vertical-align: top; }
+details.stuck td:first-child { width: 40%; font-weight: 700; }
+.dl { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px; border: 2px solid var(--yellow-ink); border-radius: 999px; background: var(--yellow); color: var(--yellow-ink); font-weight: 800; text-decoration: none; box-shadow: 0 2px 0 var(--yellow-ink); margin: 4px 6px 4px 0; }
+.dl[aria-disabled="true"], .tl .get[aria-disabled="true"] { opacity: .4; box-shadow: none; cursor: default; }
+.dl.alt { background: var(--card); color: var(--ink); border-color: var(--ink); box-shadow: 0 2px 0 var(--ink); }
+.phones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 16px 0; }
+.phones figure { margin: 0; border: 3px solid var(--ink); border-radius: 26px; overflow: hidden; background: var(--paper); }
+.phones img { display: block; width: 100%; height: auto; }
+.phones figcaption { font-size: 14px; font-weight: 800; text-align: center; padding: 6px; border-top: 2px solid var(--ink); }
+.progress-card { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 2px solid var(--ink); border-radius: var(--r); overflow: hidden; margin: 16px 0; background: var(--paper); }
+.progress-card > div { padding: 12px 14px; display: grid; gap: 3px; border-right: 2px solid var(--ink); }
+.progress-card > div:last-child { border-right: 0; }
+.progress-card > div:nth-child(1) { background: var(--mint-pale); }
+.progress-card > div:nth-child(2) { background: var(--yellow-pale); }
+.progress-card > div:nth-child(3) { background: var(--coral-pale); }
+.progress-card b { font: 800 14px var(--f-display); }
+.progress-card span { font-size: 15px; line-height: 1.5; }
+.pre { display: inline-block; margin: 2px 0 2px 5px; padding: 1px 7px; border: 2px solid var(--lavender-ink); border-radius: 999px; background: var(--lavender); color: var(--lavender-ink); font: 800 12px/1.6 var(--f-display); text-decoration: none; white-space: nowrap; }
+.behind { border-left: 5px solid var(--yellow); padding-left: 10px; font-weight: 800; }
+footer { padding: 40px 0 70px; color: var(--muted); font-size: 14px; }
+.tbl { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 16px; background: var(--card); border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; }
+.tbl th, .tbl td { padding: 8px 12px; border-bottom: 1px solid #E6E0D4; text-align: left; vertical-align: top; }
+.tbl th { background: var(--yellow-pale); }
+
+@media (max-width: 720px) {
+  .swap { margin-left: -12px; margin-right: -12px; padding-left: 10px; padding-right: 10px; }
+  .swap .route { padding-left: 8px; padding-right: 8px; }
+  body { font-size: 16px; }
+  .phones { grid-template-columns: repeat(3, 70%); overflow-x: auto; scroll-snap-type: x mandatory; }
+  .phones figure { scroll-snap-align: start; }
+  .progress-card { grid-template-columns: 1fr; }
+  .progress-card > div { border-right: 0; border-bottom: 2px solid var(--ink); }
+  .progress-card > div:last-child { border-bottom: 0; }
+  .steps > li { padding: 52px 14px 12px; }
+  .steps > li::before { top: 10px; left: 14px; width: 34px; height: 34px; }
+  .verify thead { display: none; }
+  .verify, .verify tbody, .verify tr, .verify td { display: block; width: 100%; }
+  .verify tr { position: relative; border-bottom: 2px solid var(--ink); padding-right: 46px; }
+  .verify tr:last-child { border-bottom: 0; }
+  .verify td { border: 0; padding: 6px 12px; }
+  .verify td.ok::before { content: "應該看到："; font-weight: 800; color: var(--mint-ink); }
+  .verify td.no::before { content: "不該看到："; font-weight: 800; color: #8A2412; }
+  .verify td.chk { position: absolute; right: 4px; top: 6px; width: 40px; }
+  .tl li { grid-template-columns: 24px 26px 1fr; row-gap: 4px; }
+  .tl .gets { grid-column: 2 / -1; justify-self: start; }
+  .tl .get { white-space: nowrap; }
+}
+@media print {
+  .jump, .toolbar, .copy, .to-list, .float-route { display: none !important; }
+  body { background: #fff; font-size: 12pt; }
+  .seg { break-inside: auto; }
+  .steps > li, .verify tr, .compare tr, .prompt { break-inside: avoid; }
+  details.stuck > div { display: block !important; }
+  .prompt { background: #fff; color: #000; border: 1.5px solid #000; }
+  .today { background: #fff; color: #000; border: 2px solid #000; }
+  .today .big b, .tl .min, .tl .get, .list-note { color: #000; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media(min-width:801px){.progress-card.focus{grid-template-columns:1fr 2fr 1fr}}.progress-card.focus>div:nth-child(2){position:relative;box-shadow:inset 0 0 0 6px var(--ink)}.progress-card.focus>div:nth-child(2)>b{padding-top:1.9em;font-size:1.6em}.progress-card.focus>div:nth-child(2)>b::before{content:"現在做這個";position:absolute;top:12px;left:14px;padding:.18em .65em;border-radius:999px;background:var(--ink);color:var(--yellow);font-size:.62em;line-height:1.2}.progress-card.focus>div:nth-child(2) span{font-size:1.5em;font-weight:900}.progress-card.focus>div:nth-child(1),.progress-card.focus>div:nth-child(3){opacity:.4}
+/* 章節選單：電腦版加寬並換行，不用左右捲 */
+@media screen and (min-width: 721px) {
+  .wrap { max-width: 1180px; }
+  .jump .wrap { flex-wrap: wrap; justify-content: center; overflow-x: visible; }
+}
+@media screen and (min-width: 900px) and (max-width: 1139px) {
+  .jump .wrap { gap: 5px; }
+  .jump a { padding-left: 8px; padding-right: 8px; font-size: 14px; }
+}
+@media screen and (min-width: 721px) and (max-width: 899px) {
+  html { scroll-padding-top: 135px; }
+  .jump .wrap { display: grid; grid-template-columns: repeat(6, auto); }
+  .jump a { text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">GAS WORKSHOP / 2026.12.12 下午</div>
+    <h1>跟著 AI，做出<span class="hl">智慧家庭工作台</span></h1>
+    <p class="lede">上午看小林把公告做成平台；下午換你，用 AI Agent 把一份家庭物品清單做成手機打得開的網頁。每一段都是：看老師做 → 自己做 → 親手核對。</p>
+    <div class="toolbar">
+      <div class="seg-btns" role="group" aria-label="選擇你的路線">
+        <button type="button" data-route="main" aria-pressed="true">主線：Agent＋clasp</button>
+        <button type="button" data-route="backup" aria-pressed="false">備援：AI 對話＋網頁編輯器</button>
+      </div>
+      <div class="meter" aria-live="polite"><div class="meter-bar"><span id="meterFill"></span></div><span id="meterText">已勾選 0 項</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="jump" aria-label="章節">
+  <div class="wrap">
+    <a href="#s1">1 成品</a><a href="#s2">2 指揮 Agent</a><a href="#s3">3 環境</a><a href="#s4">4 入庫</a><a href="#s5">5 庫存</a><a href="#s6">6 規則</a><a href="#s7">7 購物</a><a href="#s8">8 部署</a><a href="#s9">9 兩帳號與照片</a><a href="#s10">10 課後練手</a><a href="#s11">附 實際開發</a>
+  </div>
+</nav>
+
+<main>
+<div class="wrap">
+  <section class="today" id="toc" aria-labelledby="todayTitle">
+    <h2 id="todayTitle">今天下午要處理</h2>
+    <p class="big"><b>10</b>段，做出一個自己的家庭網頁</p>
+    <ol class="tl">
+      <li><input type="checkbox" data-k="toc-1" aria-label="第 1 段完成"><span class="min">1</span><a href="#s1">看成品、看第一版怎麼誕生</a></li>
+      <li><input type="checkbox" data-k="toc-2" aria-label="第 2 段完成"><span class="min">2</span><a href="#s2">第一次指揮 Agent：改一行提示字</a><span class="gets"><a class="get m-only" href="練習檔案/1-起始包.zip" download>起始包：1-起始包.zip</a><span class="b-only"><a class="get" data-template="v0" href="#" target="_blank" rel="noopener">V0 範本</a></span></span></li>
+      <li><input type="checkbox" data-k="toc-3" aria-label="第 3 段完成"><span class="min">3</span><a href="#s3">建立自己的試算表、推上去、打開網頁</a></li>
+      <li><input type="checkbox" data-k="toc-4" aria-label="第 4 段完成"><span class="min">4</span><a href="#s4">入庫、搜尋、修改</a><span class="gets"><a class="get m-only" href="練習檔案/2-跟不上接第5段.zip" download>跟不上：2-跟不上接第5段.zip → 接第 5 段</a><span class="b-only"><a class="get" data-template="v1" href="#" target="_blank" rel="noopener">V1 範本</a></span></span></li>
+      <li><input type="checkbox" data-k="toc-5" aria-label="第 5 段完成"><span class="min">5</span><a href="#s5">取用、丟棄、盤點與防呆</a><span class="gets"><a class="get m-only" href="練習檔案/3-跟不上接第6段.zip" download>跟不上：3-跟不上接第6段.zip → 接第 6 段</a><span class="b-only"><a class="get" data-template="v2" href="#" target="_blank" rel="noopener">V2 範本</a></span></span></li>
+      <li><input type="checkbox" data-k="toc-6" aria-label="第 6 段完成"><span class="min">6</span><a href="#s6">提醒規則與今日首頁</a><span class="gets"><a class="get m-only" href="練習檔案/4-跟不上接第7段.zip" download>跟不上：4-跟不上接第7段.zip → 接第 7 段</a><span class="b-only"><a class="get" data-template="v2-5" href="#" target="_blank" rel="noopener">V2.5 範本</a></span></span></li>
+      <li><input type="checkbox" data-k="toc-7" aria-label="第 7 段完成"><span class="min">7</span><a href="#s7">購物清單：認領、買回、入庫</a><span class="gets"><a class="get m-only" href="練習檔案/5-跟不上接第8段（完成版）.zip" download>跟不上：5-跟不上接第8段（完成版）.zip → 接第 8 段</a><span class="b-only"><a class="get" data-template="v3" href="#" target="_blank" rel="noopener">V3 範本</a></span></span></li>
+      <li><input type="checkbox" data-k="toc-8" aria-label="第 8 段完成"><span class="min">8</span><a href="#s8">部署正式版，用手機打開</a></li>
+      <li><input type="checkbox" data-k="toc-9" aria-label="第 9 段完成"><span class="min">9</span><a href="#s9">兩個帳號與照片草稿（學員實作）</a></li>
+      <li><input type="checkbox" data-k="toc-10" aria-label="第 10 段完成"><span class="min">10</span><a href="#s10">課後練手</a></li>
+    </ol>
+    <p class="list-note">打勾記進度。下載到的是做完那一段的版本。V1：進第 5 段前就換。V2：下一段開始前換。V2.5、V3：之後卡住再回來下載。</p>
+    <div class="swap" id="swap">
+  <h3>我跟不上進度，下載存檔點後怎麼換上</h3>
+  <p class="m-only">資料還在你的試算表，只是程式換成已完成的版本。</p>
+  <div class="only-main route">
+    <ol class="steps">
+      <li><b>解壓到 GAS練習</b>例如換到 V1：得到 <code>GAS練習/home-v1</code>。</li>
+      <li><b>在 Agent 開啟新資料夾，接上同一個試算表</b>
+        <div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>請把 ../<span class="fill">home-v0</span>/.clasp.json 複製到目前資料夾，確認 scriptId 和原本相同，然後執行 clasp push -f。接著在這個資料夾執行 git init，把目前的檔案存成第一版，確認 .clasp.json 不在裡面；沒有設定姓名或 Email 就只在這個資料夾設成 student、student@example.com。如果找不到 ../<span class="fill">home-v0</span>/.clasp.json，先停下來向我要指令碼 ID，不要自己猜。不要修改其他檔案。</pre></div>
+      </li>
+      <li><b>重新整理 /dev 網址</b>資料都還在，上一段的功能已經能用。</li>
+    </ol>
+    <p class="muted">第 2 段改的提示字會變回「鮮乳」，這是正常的。</p>
+  </div>
+  <div class="only-backup route">
+    <ol class="steps">
+      <li><b>開下一個範本建立副本</b>
+        <a class="dl alt" data-template="v1" href="#" target="_blank" rel="noopener">V1 範本</a>
+        <a class="dl alt" data-template="v2" href="#" target="_blank" rel="noopener">V2 範本</a>
+        <a class="dl alt" data-template="v2-5" href="#" target="_blank" rel="noopener">V2.5 範本</a>
+        <a class="dl alt" data-template="v3" href="#" target="_blank" rel="noopener">V3 範本</a>
+      </li>
+      <li><b>重做第 3 段的初始化</b>新副本要再執行一次 <code>setupSpreadsheet</code>、拿新的 /dev 網址。新副本的資料是空的，先補幾筆物品再繼續。</li>
+    </ol>
+  </div>
+    </div>
+  </section>
+
+
+  <div class="note">
+    上午與課前已經講過的不再重複：HTML／CSS／JS、前端與 GAS 三層、CRUD、部署的 /dev 與 /exec、Vibe Coding 循環、SPEC 與交班紀錄、出錯回報四件事。忘了可以回去看
+    <a href="https://lcctaiwan.github.io/household-platform/morning/slides.html">上午簡報</a>、<a href="https://lcctaiwan.github.io/household-platform/preclass/" target="_blank" rel="noopener">課前準備</a>。
+    <a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#ai" target="_blank" rel="noopener">課前 01 AI ↗</a><a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#project" target="_blank" rel="noopener">課前 02 專案管理 ↗</a><a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#web" target="_blank" rel="noopener">課前 03 網頁與資料 ↗</a><a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#setup" target="_blank" rel="noopener">課前 04 環境準備 ↗</a>
+  </div>
+</div>
+
+<!-- 1 -->
+<section class="seg" id="s1">
+<div class="wrap">
+    <h2>1｜今天要做出什麼，第一版是怎麼來的</h2>
+  <p class="lede">一個全家共用的物品網頁：記錄家裡有什麼、還剩多少、什麼快過期、誰去買。資料存在你自己的 Google 試算表。</p>
+
+  <div class="phones">
+    <figure><img src="圖片/畫面-首頁.jpg" alt="成品首頁：今天要處理幾件事，四張彩色卡片顯示快到期、要買、家務待辦、家電保養" loading="lazy"><figcaption>今日首頁</figcaption></figure>
+    <figure><img src="圖片/畫面-庫存.jpg" alt="成品物品頁：搜尋框、分類按鈕，鮮乳卡片顯示已過期 1 天與數量加減按鈕" loading="lazy"><figcaption>家裡的東西</figcaption></figure>
+    <figure><img src="圖片/畫面-購物.jpg" alt="成品購物清單：待購買的項目與認領按鈕" loading="lazy"><figcaption>購物清單</figcaption></figure>
+  </div>
+
+  <ol class="steps">
+    <li><b>看老師示範成品</b><span class="who t">老師</span>入庫一瓶鮮乳 → 首頁出現「快到期」→ 加入購物 → 認領 → 買回。</li>
+    <li><b>看老師示範：第一版怎麼誕生</b><span class="who t">老師</span>老師用事先做好的資料夾，快速走過下方「課後照做」的十步：說需求 → 寫 SPEC → 立規則 → 存檔 → 叫 Agent 做第一版 → 推上去驗收。你只要看懂順序，不用跟著做。</li>
+
+  </ol>
+
+  <details class="stuck fromzero"><summary>課後照做：從零做出你自己的第一版</summary><div>
+    <div class="note">今天的起始包是老師「先做出完成品，再挖掉功能」得到的。你自己從零做時，第一個能打開、能驗收的版本就是你的起點，之後一次補一個功能、驗收一次、存檔一次。</div>
+    <p>這份流程需要 Agent 與 clasp。用備援路線的同學，可以照課前 02 用 AI 對話寫好 SPEC，程式部分等熟悉 Agent 後再做。</p>
+    <ol class="steps">
+      <li><b>開一個新資料夾</b><a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#setup" target="_blank" rel="noopener">課前 04 環境準備 ↗</a><p>在「GAS練習」裡建立空資料夾 <code>my-home</code>，用 Claude Code 或 Codex 開啟它，開一個新對話。資料夾裡只放這個專案，Agent 才不會讀到別的東西。</p></li>
+      <li><b>說出第一句需求，先不寫程式</b><a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#project" target="_blank" rel="noopener">課前 02 專案管理 ↗</a><p>括號內換成你自己的，例子是家庭物品。</p><div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>我想做一個【全家共用的家庭物品網頁】。需求五格：
+給誰用：【我和家人，用手機】
+記哪些資料：【物品名稱、分類、數量、單位、效期、放在哪】
+要能做什麼：【入庫、搜尋、取用、快過期提醒、購物清單】
+這次不做什麼：【照片辨識、條碼、記帳】
+怎樣算完成：【手機打開能入庫一瓶鮮乳，重新整理後還在，試算表也對得上】
+請先問我不清楚的地方，一次最多問 5 題。先不要寫程式，也不要建立檔案。</pre></div></li>
+      <li><b>把需求寫成 README、SPEC、PROGRESS</b><a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#project" target="_blank" rel="noopener">課前 02 專案管理 ↗</a><p>核對 SPEC 有沒有寫到你在第 2 步說的「怎樣算完成」。</p><div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>需求確認了。請建立三個檔案：
+README.md：這是什麼、給誰用、怎麼打開。
+SPEC.md：目標、使用者、資料欄位、使用流程（誰在什麼時候做什麼）、功能清單、暫時不做、驗收條件。驗收條件每條都要寫「應該看到什麼」和「不該看到什麼」。
+PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前已完成寫「需求確認」。
+只建立這三個檔，不要寫程式。建好後用五句話摘要 SPEC 給我看。</pre></div></li>
+      <li><b>寫給 Agent 的協作規則（CLAUDE.md）</b><p>Claude Code 讀 <code>CLAUDE.md</code>，Codex 讀 <code>AGENTS.md</code>，內容一樣，兩份都建。補充講義裡寫的 <code>AGENT.md</code> 是同一個東西。</p><div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>請建立 CLAUDE.md，並複製一份內容相同的 AGENTS.md，寫下你在這個專案要遵守的規則：
+1. 這是 Google Apps Script 專案，用 clasp 推送；不要用 npm 套件、import、require。
+2. 動手前先用白話說明要改哪個檔、怎麼改；一次只做一個功能。
+3. 改完要跑測試，失敗不准說完成。
+4. 執行 clasp push 前先問我；不要執行 clasp deploy、clasp create、clasp clone。
+5. 不刪檔案、不用 sudo、不改系統設定。
+6. 金鑰、密碼、個資不寫進程式或文件；金鑰放指令碼屬性。
+7. 我說「收工」時，更新 PROGRESS.md 的已完成功能、還缺功能、下一步。</pre></div></li>
+      <li><b>開始存檔：版本控制交給 Agent</b><a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#project" target="_blank" rel="noopener">課前 02 專案管理 ↗</a><p>補充講義的 GAS 網頁版說「先不接 Git」，那是只用網頁編輯器的做法。我們有本機資料夾，用 Git 存檔，改壞了才回得去。</p><div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>請幫這個資料夾開始版本控制：
+1. 執行 git init。
+2. 建立 .gitignore，一定要包含 .clasp.json、.env、node_modules。
+3. 建立 CHANGELOG.md，用白話記錄每次存檔做了什麼。
+4. 把目前狀態存檔，說明寫「需求與規則確定」。
+完成後告訴我存了哪些檔案，確認 .clasp.json 不在裡面。</pre></div></li>
+      <li><b>建立試算表與 Apps Script，接上資料夾</b><p>用上課帳號開 sheets.new（Chrome 掛多組帳號請開無痕模式；只掛一組先確認是上課帳號）→ 命名 → 「擴充功能 → Apps Script」→ 齒輪「專案設定」→ 複製「指令碼 ID」。</p><div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>請建立 .clasp.json，scriptId 用【<span class="fill">貼上你的指令碼 ID</span>】，rootDir 設成 src。先不要 push。</pre></div><p>做法和第 3 段一樣。不用 <code>clasp create</code>，因為它會另外建一個沒綁試算表的專案。</p></li>
+      <li><b>排功能順序，決定第一版只做什麼</b><div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>請讀 SPEC.md，把功能排成開發順序。第一版只做「畫面＋資料表＋初始化」：每個頁面都打得開、資料表欄位建好、有一個 setupSpreadsheet 函式能建好所有分頁；其他功能的按鈕先顯示「這個功能還沒做」。把其餘功能依順序寫進 PROGRESS.md 的「還缺功能」。先給我看順序，不要寫程式。</pre></div></li>
+      <li><b>叫 Agent 做第一版</b><div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>照 SPEC.md 和剛才的順序做第一版。先列出你要建立的檔案清單和每個檔的用途，等我同意再動手。做完寫本機測試，執行 node --test，告訴我通過幾項、失敗幾項，給我看改了哪些檔。先不要 push。</pre></div><p>檔案清單太長（例如超過 15 個檔），請它先砍到最少。</p></li>
+      <li><b>推上去、初始化、打開網頁</b><a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#setup" target="_blank" rel="noopener">課前 04 環境準備 ↗</a><div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>可以，請執行 clasp push -f，告訴我推了幾個檔、有沒有錯誤。</pre></div><p>之後照第 3 段「兩條路線接著都做」：執行 setupSpreadsheet → 授權 → 測試部署拿 /dev 網址。</p></li>
+      <li><b>收工：記下做好了什麼、還缺什麼</b><a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#project" target="_blank" rel="noopener">課前 02 專案管理 ↗</a><div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>收工。請更新 PROGRESS.md：已完成功能、還缺功能、下一步；更新 CHANGELOG.md；然後用 Git 存檔，說明寫「第一版：畫面與資料表」。</pre></div><p>下次開新對話，用第 2 段的開工提示詞，Agent 就會說出已做好、還缺、下一步。</p></li>
+    </ol>
+    <table class="verify"><thead><tr><th>操作</th><th>應該看到</th><th>不該看到</th><th>✓</th></tr></thead><tbody>
+      <tr><td>第 2 步之後</td><td class="ok">Agent 先問你問題</td><td class="no">直接產生程式檔</td><td class="chk"><input type="checkbox" data-k="z-ask" aria-label="完成"></td></tr>
+      <tr><td>第 3 步之後</td><td class="ok">資料夾只有 README、SPEC、PROGRESS 三個檔；SPEC 有驗收條件</td><td class="no">出現 .gs 或 .html</td><td class="chk"><input type="checkbox" data-k="z-spec" aria-label="完成"></td></tr>
+      <tr><td>第 5 步之後</td><td class="ok">Agent 回報 .gitignore 含 .clasp.json</td><td class="no">.clasp.json 被存進 Git</td><td class="chk"><input type="checkbox" data-k="z-git" aria-label="完成"></td></tr>
+      <tr><td>第 8 步之後</td><td class="ok">測試全部通過，Agent 等你同意才 push</td><td class="no">它自己 push 了</td><td class="chk"><input type="checkbox" data-k="z-test" aria-label="完成"></td></tr>
+      <tr><td>打開 /dev</td><td class="ok">每頁打得開；按新增出現「這個功能還沒做」</td><td class="no">一直轉圈、別人的資料</td><td class="chk"><input type="checkbox" data-k="z-web" aria-label="完成"></td></tr>
+      <tr><td>第 10 步之後</td><td class="ok">PROGRESS 有「已完成功能／還缺功能／下一步」</td><td class="no">只寫「完成」這種看不出功能的字</td><td class="chk"><input type="checkbox" data-k="z-progress" aria-label="完成"></td></tr>
+    </tbody></table>
+    <details class="stuck"><summary>卡住了？</summary><div><table>
+      <tr><td>Agent 一口氣建很多檔</td><td>請它停下來，只做第 7 步列的第一版範圍。</td></tr>
+      <tr><td>它沒問就 push</td><td>提醒它 CLAUDE.md 第 4 條；再把規則貼一次。</td></tr>
+      <tr><td>.clasp.json 被存進 Git</td><td>請它從 Git 移除這個檔、保留本機檔案，並加進 .gitignore。</td></tr>
+      <tr><td>Apps Script API 沒開、帳號不一致</td><td>見<a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#setup" target="_blank" rel="noopener">課前 04 環境準備 ↗</a>與第 3 段「卡住了？」</td></tr>
+      <tr><td>出錯了</td><td>用出錯回報四件事<a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#project" target="_blank" rel="noopener">課前 02 專案管理 ↗</a></td></tr>
+    </table></div></details>
+  </div></details>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="seg" id="s2">
+<div class="wrap">
+    <h2>2｜第一次指揮 Agent：改一行提示字</h2>
+  <div class="progress-card focus"><div><b>已做好</b><span>畫面、資料表</span></div><div><b>這段要做</b><span>練習指揮 Agent（不加功能）</span></div><div><b>還缺</b><span>入庫、取用、提醒、購物</span></div></div>
+  <p class="lede"><b>現在做出什麼、怎麼看：</b>起始包已有首頁、家裡的東西、入庫、購物清單等畫面，但入庫、取用、提醒、購物功能都還沒做。第 3 段推上去並打開 <code>/dev</code> 網址才看得到；之後在電腦改檔案不會自動出現在網頁，要 <code>clasp push</code> 後重新整理。</p>
+  <p class="lede">先拿最小的修改練手：把搜尋框的灰色提示字換成你家的東西。重點是看 Agent 改了什麼、範圍有沒有超過。</p>
+
+  <div class="only-main route">
+    <ol class="steps">
+      <li><b>下載起始包</b>
+        <a class="dl" href="練習檔案/1-起始包.zip" download>下載 1-起始包.zip</a>
+        <p>解壓縮，得到資料夾 <code>home-v0</code>。把它整個移到課前建立的「GAS練習」資料夾裡。<a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#setup" target="_blank" rel="noopener">課前 04 環境準備 ↗</a></p>
+      </li>
+      <li><b>讓 Agent 打開 home-v0</b>在 Claude Code 或 Codex 選擇資料夾 <code>GAS練習/home-v0</code>，開一個新對話。<p>要選 <code>home-v0</code> 這個資料夾本身，不是外層的 <code>GAS練習</code>。Agent 說找不到 README 等檔案，就是開錯資料夾。</p></li>
+      <li><b>先讓它讀懂專案，不要動手</b><p>今天的練習是模擬軟體開發流程。為了節省課堂時間，起始包已預先準備好各階段的測試檔，可以請 Agent 執行測試，協助檢查功能。</p><a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#ai" target="_blank" rel="noopener">課前 01 AI ↗</a>
+        <div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>開工。請先讀 README.md、SPEC.md、PROGRESS.md、CLAUDE.md，用三句白話告訴我：1. 已經做好哪些功能 2. 還缺哪些功能 3. 下一步要做什麼。先不要修改任何檔案。</pre></div>
+        <p>核對：它應該說出「畫面和資料表已做好」、「還缺入庫、取用、提醒、購物」、「下一步做入庫、搜尋、修改」。說錯就請它再讀一次 PROGRESS.md。</p>
+      </li>
+      <li><b>先存一版，改壞了回得去</b>
+        <div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>請幫這個資料夾開始版本控制：
+1. 先執行 git --version。沒有安裝 Git 就停下來告訴我，不要自己安裝。
+2. 執行 git init。
+3. 確認 .gitignore 裡有 .clasp.json。
+4. 把目前的檔案存成第一版，說明寫「起始包」。如果 Git 說沒有設定姓名或 Email，只在這個資料夾設定 user.name 為 student、user.email 為 student@example.com，不要用 --global。
+完成後告訴我存了幾個檔案，確認 .clasp.json 不在裡面。</pre></div>
+        <p>這只設定在這個練習資料夾，不影響你其他專案。課後要繼續用這個資料夾開發，請 Agent 把這個資料夾的姓名和 Email 改成你自己的。</p>
+        <p>Agent 說沒有安裝 Git：跳過這一步繼續做；之後提到「給我看差異」時，請它改成列出改前、改後的內容。</p>
+      </li>
+      <li><b>改一行提示字</b>
+        <div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>請把 src/ViewInventory.html 搜尋框的提示文字「找東西，例如：鮮乳」改成「找東西，例如：<span class="fill">衛生紙</span>」。只改這一處。改完告訴我改了哪個檔、哪一行，並給我看修改前後的差異。先不要 push。</pre></div>
+      </li>
+    </ol>
+  </div>
+
+  <div class="only-backup route">
+    <p>備援路線沒有本機資料夾，這段和第 3 段一起做：先照 <a href="#s3">第 3 段</a> 建立副本，再回來改提示字。</p>
+    <ol class="steps">
+      <li><b>在網頁編輯器找到那一行</b>打開 Apps Script 編輯器 → 左側點 <code>ViewInventory.html</code> → 按 <kbd>Ctrl</kbd>＋<kbd>F</kbd>（Mac 用 <kbd>⌘</kbd>＋<kbd>F</kbd>）搜尋「例如：鮮乳」。</li>
+      <li><b>只改引號裡的字</b>把「鮮乳」改成你家的東西，例如「衛生紙」。引號 <code>'</code> 不要刪。按 <kbd>Ctrl</kbd>＋<kbd>S</kbd> 儲存。</li>
+    </ol>
+  </div>
+
+  <table class="verify">
+    <thead><tr><th>檢查</th><th>應該看到</th><th>不該看到</th><th>✓</th></tr></thead>
+    <tbody>
+      <tr><td>版本控制</td><td class="ok">Agent 回報已存第一版，.clasp.json 不在裡面</td><td class="no">.clasp.json 被存進 Git</td><td class="chk"><input type="checkbox" data-k="s2-git" aria-label="完成"></td></tr>
+      <tr><td>修改範圍</td><td class="ok">只有 <code>ViewInventory.html</code> 一行不同</td><td class="no">其他檔案也被改、多了新檔案</td><td class="chk"><input type="checkbox" data-k="s2-scope" aria-label="完成"></td></tr>
+      <tr><td>網頁畫面（第 3 段推上去後）</td><td class="ok">「家裡的東西」搜尋框顯示你的新例子</td><td class="no">還是「鮮乳」</td><td class="chk"><input type="checkbox" data-k="s2-web" aria-label="完成"></td></tr>
+    </tbody>
+  </table>
+  <div class="note">Agent 要執行指令前跳出「允許」視窗時，判斷方式見<a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#ai" target="_blank" rel="noopener">課前 01 AI ↗</a>。看不懂就先問它這行指令會做什麼。</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="seg" id="s3">
+<div class="wrap">
+    <h2>3｜建立自己的試算表，打開自己的網頁</h2>
+  <div class="progress-card focus"><div><b>已做好</b><span>畫面、資料表</span></div><div><b>這段要做</b><span>接上自己的試算表與網址</span></div><div><b>還缺</b><span>入庫、取用、提醒、購物</span></div></div>
+  <p class="lede">每個人都要有自己的試算表和網址。不要連到老師或隔壁同學的資料。</p>
+  <div class="warn">Chrome 裡掛多組 Google 帳號的學員，請開<strong>無痕模式</strong>，只登入上課帳號。只掛一組的，先確認那一組就是上課帳號。</div>
+
+  <div class="only-main route">
+    <ol class="steps">
+      <li><b>建立空白試算表</b>用上課帳號打開<a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a>，左上角命名為「智慧家庭練習」。</li>
+      <li><b>打開綁定的 Apps Script</b>選單「擴充功能 → Apps Script」。左上角專案名稱改成「智慧家庭練習」。</li>
+      <li><b>複製指令碼 ID</b>左側齒輪「專案設定」→「ID」區塊的「指令碼 ID」→ 按複製。</li>
+      <li><b>請 Agent 連上並推上去</b>
+        <div class="prompt"><div class="label">貼給 Agent（把黃色處換成你的 ID）<button class="copy" type="button">複製</button></div><pre>請把 .clasp.json.example 複製成 .clasp.json，把 scriptId 換成 <span class="fill">貼上你的指令碼 ID</span>。然後執行 clasp push -f，告訴我推了幾個檔案、有沒有錯誤。</pre></div>
+      </li>
+      <li><b>回編輯器重新整理</b>按瀏覽器的重新整理。左側應該出現 <code>Code.gs</code>、<code>Intake.gs</code>、<code>Practice.gs</code>……三十多個檔案。</li>
+    </ol>
+  </div>
+
+  <div class="only-backup route">
+    <ol class="steps">
+      <li><b>打開老師的起始範本</b><a class="dl alt" data-template="v0" href="#" target="_blank" rel="noopener">開啟起始範本試算表</a></li>
+      <li><b>建立副本</b>選單「檔案 → 建立副本」，名稱改為「智慧家庭練習」。Apps Script 會跟著一起複製。</li>
+      <li><b>打開你副本的 Apps Script</b>在<strong>你的副本</strong>選單「擴充功能 → Apps Script」。左側應該有 <code>Intake.gs</code>、<code>Practice.gs</code> 等檔案。</li>
+    </ol>
+  </div>
+
+  <h3>兩條路線接著都做</h3>
+  <ol class="steps">
+    <li><b>執行初始化</b>編輯器上方的函式選單選 <code>setupSpreadsheet</code> → 按「執行」。
+      <ul>
+        <li>跳出「需要授權」→ 選你的上課帳號。</li>
+        <li>出現「Google 尚未驗證這個應用程式」→「進階」→「前往 智慧家庭練習（不安全）」→「允許」。這是你自己的副本，所以會有這個警告。</li>
+        <li>下方執行記錄出現「執行完畢」。</li>
+      </ul>
+    </li>
+    <li><b>拿測試網址</b>右上角「部署 → 測試部署作業」→ 類型選「網頁應用程式」→ 複製結尾是 <code>/dev</code> 的網址，用同一個視窗打開。改程式後重新整理這個網址就會看到新版，不用重新部署。</li>
+  </ol>
+
+  <table class="verify">
+    <thead><tr><th>檢查</th><th>應該看到</th><th>不該看到</th><th>✓</th></tr></thead>
+    <tbody>
+      <tr><td>試算表</td><td class="ok">多了 Settings、Members、Products 等十張分頁；Members 有一列是你的信箱，role 是 <code>admin</code></td><td class="no">「資料表欄位不符」錯誤</td><td class="chk"><input type="checkbox" data-k="s3-sheet" aria-label="完成"></td></tr>
+      <tr><td>打開 /dev 網址</td><td class="ok">「早安（午安），我的家」與空白的首頁</td><td class="no">「你不是這個家庭的成員」、一直轉圈、老師的資料</td><td class="chk"><input type="checkbox" data-k="s3-web" aria-label="完成"></td></tr>
+      <tr><td>按「＋」（手機在底部，電腦版是左側「入庫」），填名稱、單位、數量後按「確認入庫」</td><td class="ok">紅框訊息「這個功能還沒做：新增物品與入庫」——起始包本來就還沒做，這是對的</td><td class="no">顯示入庫成功（代表推錯版本）</td><td class="chk"><input type="checkbox" data-k="s3-notyet" aria-label="完成"></td></tr>
+    </tbody>
+  </table>
+
+  <details class="stuck"><summary>卡住了？</summary><div><table>
+    <tr><td>clasp push 說 Apps Script API 沒開</td><td>到 <a href="https://script.google.com/home/usersettings" target="_blank" rel="noopener">Apps Script 使用者設定</a> 把 API 打開，等一分鐘再 push。<a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#setup" target="_blank" rel="noopener">課前 04 環境準備 ↗</a></td></tr>
+    <tr><td>push 成功，編輯器卻沒有新檔</td><td>重新整理編輯器；請 Agent 用 <code>clasp show-authorized-user</code> 確認帳號，並核對 .clasp.json 的 ID 是不是這個專案。<a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#setup" target="_blank" rel="noopener">課前 04 環境準備 ↗</a></td></tr>
+    <tr><td>網頁「無法辨識帳號」或連線失敗</td><td>改用無痕視窗、只登入一個帳號。</td></tr>
+    <tr><td>網頁說「你不是這個家庭的成員」</td><td>開網頁的帳號和執行 setupSpreadsheet 的帳號不同。換回同一個帳號。</td></tr>
+    <tr><td>這段快結束了還沒好</td><td>舉手請助教，助教會優先處理。</td></tr>
+  </table></div></details>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="seg" id="s4">
+<div class="wrap">
+    <h2>4｜入庫、搜尋、修改</h2>
+  <div class="progress-card focus"><div><b>已做好</b><span>畫面、資料表</span></div><div><b>這段要做</b><span>入庫、搜尋、修改</span></div><div><b>還缺</b><span>取用、提醒、購物</span></div></div>
+  <p class="lede">要補三個功能：入庫、搜尋、修改。提示詞把規則寫清楚，AI 照做，你親手核對。</p>
+  <p class="m-only"><strong>跟 AI 說需求的句型：什麼情況＋應該怎樣＋不可以怎樣。</strong></p>
+  <div class="goal"><b>這一段要改</b><span>入庫、搜尋、修改物品</span></div>
+
+  <ol class="steps">
+    <li><b>看老師做一次</b><span class="who t">老師</span>示範貼上規則 → 看差異與測試 → 推上去 → 網頁核對。</li>
+  </ol>
+
+  <div class="only-main route">
+    <ol class="steps">
+      <li><b>照規則實作，跑測試</b>
+        <div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>這段要做入庫、搜尋、修改，規則如下：
+
+【入庫】
+1. 可以新增物品，也可以替既有物品補貨；已封存的物品要先恢復才能補貨。
+2. 新物品的名稱、分類、單位必填。
+3. 一次 1 到 50 批。每批數量要大於 0，要選存放位置；效期、購買日期可不填，有填要是真實日期。
+4. 不同效期或位置分成不同批次，不合併。
+5. 每批都記一筆入庫異動紀錄；任何一筆有錯，整次都不寫入。
+【搜尋】
+6. 名稱、品牌、條碼、型號任一欄有關鍵字就列出，忽略前後空白、不分大小寫。
+7. 沒填關鍵字列出全部；原本的分類、位置、封存篩選要保留。
+【修改】
+8. 家人先改過同一物品時要擋下，不能蓋掉。
+9. 修改後的欄位一樣要通過檢查。
+10. 這個物品還有庫存時不能改單位。
+
+照以上規則完成，其他功能不要動。完成後執行 node --test tests/intake.test.js，告訴我通過幾項、失敗幾項。給我看改了哪些地方，再問我要不要 push。</pre></div>
+        <p>送出前先讀一遍規則，等下親手驗收就是在驗這幾條。</p>
+        <p>預期：4 項通過 3 項。沒過的那一項用到下一段的「取用」，現在失敗是正常的；其他失敗就請它修。</p>
+      </li>
+      <li><b>推上去</b>
+        <div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>可以，請執行 clasp push -f，然後用 Git 存檔。</pre></div>
+      </li>
+    </ol>
+  </div>
+
+  <div class="only-backup route">
+    <ol class="steps">
+      <li><b>複製整個檔案給 AI</b>在編輯器點 <code>Intake.gs</code> → <kbd>Ctrl</kbd>＋<kbd>A</kbd> 全選 → 複製。
+        <div class="prompt"><div class="label">貼給 AI 對話<button class="copy" type="button">複製</button></div><pre>我在做 Google Apps Script 的練習。下面是 Intake.gs 的全部內容。請照 intake_ 上方【練習】註解完成 intake_。
+規則：只回傳完整的 intake_ 函式（從 function 那一行到最後的右大括號）；不要改其他函式、不要新增函式；寫入只能用註解提到的 insertRow_，不要直接用 SpreadsheetApp。
+回傳程式前，先用三行白話說明你做了什麼。
+
+<span class="fill">貼上 Intake.gs 全部內容</span></pre></div>
+      </li>
+      <li><b>只換那一個函式</b>在編輯器選取從【練習】註解到 <code>intake_</code> 最後的 <code>}</code>，貼上 AI 給的函式，<kbd>Ctrl</kbd>＋<kbd>S</kbd>。存檔時跳出紅字錯誤，代表大括號沒貼完整。</li>
+      <li><b>Inventory.gs 照做一次</b>把上面提示詞的 <code>Intake.gs</code> 換成 <code>Inventory.gs</code>、<code>intake_</code> 換成 <code>updateProduct_ 和 listProducts_</code>（請它回傳這兩個函式）。</li>
+    </ol>
+  </div>
+
+  <h3>親手驗收</h3>
+  <p>重新整理 /dev 網址，照順序做。日期以「今天」算，12/12 上課時「今天＋3 天」就是 12/15。<strong class="m-only">本機測試通過不算完成，下表要在網頁和試算表親手核對。</strong></p>
+  <p><b>照這組資料填</b>（後面段落會接著用）。「今天＋3」指今天往後 3 天。</p>
+  <ul class="list">
+    <li>鮮乳：食品、瓶、冰箱。第一批 1 瓶、效期今天＋3；第二批 2 瓶、效期今天＋13。最低可用庫存 2</li>
+    <li>洗衣精：日用品、瓶、1 瓶、儲藏櫃、效期不填。最低可用庫存 2</li>
+    <li>衛生紙：日用品、串、1 串、儲藏櫃。最低可用庫存不填</li>
+  </ul>
+  <p>「最低可用庫存」要先展開名稱欄下方的「更多」才看得到。要替已有的物品補貨：入庫畫面展開「更多」，在「對應物品」下拉選單選。低庫存提醒到第 6 段才做，現在填了不會提醒。</p>
+  <table class="verify">
+    <thead><tr><th>操作</th><th>應該看到</th><th>不該看到</th><th>✓</th></tr></thead>
+    <tbody>
+      <tr><td>「＋」→ 入庫鮮乳，分兩批、效期不同（按「再加一個批次」）→ 確認入庫</td><td class="ok">「家裡的東西」出現鮮乳 3 瓶；「查看與修改」裡有兩批，效期不同</td><td class="no">兩批被合併成一批</td><td class="chk"><input type="checkbox" data-k="s4-milk" aria-label="完成"></td></tr>
+      <tr><td>再入庫洗衣精、衛生紙</td><td class="ok">共三樣物品</td><td class="no">效期沒填就無法送出</td><td class="chk"><input type="checkbox" data-k="s4-more" aria-label="完成"></td></tr>
+      <tr><td>數量填 0 或名稱空白再送出</td><td class="ok">欄位旁出現紅字提示，已填的內容還在</td><td class="no">送出成功，或整張表被清空</td><td class="chk"><input type="checkbox" data-k="s4-guard" aria-label="完成"></td></tr>
+      <tr><td>搜尋「洗衣」<span class="silent">不會報錯</span></td><td class="ok">只剩洗衣精</td><td class="no">三樣都還在（搜尋沒做好，但不會跳錯誤）</td><td class="chk"><input type="checkbox" data-k="s4-search" aria-label="完成"></td></tr>
+      <tr><td>衛生紙 → 查看與修改 → 修改 → 最低數量填 1 → 儲存 → 重新整理</td><td class="ok">重新整理後最低數量仍是 1</td><td class="no">「這個功能還沒做：修改物品」</td><td class="chk"><input type="checkbox" data-k="s4-edit" aria-label="完成"></td></tr>
+      <tr><td>回試算表核對</td><td class="ok">Products 3 列、Batches 4 列、StockMovements 4 列且 type 都是 <code>intake</code></td><td class="no">Batches 比 4 列多（重複入庫）；StockMovements 是空的</td><td class="chk"><input type="checkbox" data-k="s4-sheet" aria-label="完成"></td></tr>
+    </tbody>
+  </table>
+
+  <details class="stuck"><summary>卡住了？</summary><div><table>
+    <tr><td>網頁還是說「還沒做」</td><td>確認已 push（備援：已存檔），再重新整理 /dev 網址。</td></tr>
+    <tr><td>入庫成功，但試算表沒有 StockMovements</td><td>AI 可能直接寫了試算表。請它改回用 <code>insertRow_</code> 和 <code>movement_</code>。這種錯不會跳出訊息，只能回表核對。</td></tr>
+    <tr><td>改壞了／出現錯誤</td><td>照課前教的出錯回報四件事告訴 Agent，請它先找原因、不要直接改。<a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#project" target="_blank" rel="noopener">課前 02 專案管理 ↗</a></td></tr>
+    <tr><td>時間到了沒做完</td><td>換上「入庫已完成」的存檔點（2-跟不上接第5段.zip，<a href="#swap">步驟</a>），直接接第 5 段。</td></tr>
+  </table></div></details>
+  <p class="behind">跟不上？<a href="練習檔案/2-跟不上接第5段.zip" download>下載 2-跟不上接第5段.zip</a>，照<a href="#swap">換存檔點的步驟</a>做，直接接第 5 段。</p>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="seg" id="s5">
+<div class="wrap">
+    <h2>5｜取用、丟棄、盤點與防呆</h2>
+  <div class="progress-card focus"><div><b>已做好</b><span>入庫、搜尋、修改</span></div><div><b>這段要做</b><span>取用、丟棄、盤點、防呆</span></div><div><b>還缺</b><span>提醒、購物</span></div></div>
+  <p class="lede">庫存不直接改數字，每次變動都在 StockMovements 多記一筆。防呆要在後端：庫存不能扣成負數。</p>
+  <div class="goal"><b>這一段要改</b><span>取用、丟棄（兩者規則相同）、盤點</span></div>
+
+  <div class="only-main route">
+    <ol class="steps">
+      <li><b>照規則實作、測試，看過差異再推上去</b>
+        <div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>這段要做取用、丟棄、盤點與防呆，規則如下：
+
+【取用、丟棄（規則相同）】
+1. 只扣指定的那一批，不動其他批次。
+2. 數量要大於 0；0、負數、空白都擋下。
+3. 超過這批庫存就擋下，提示「數量超過這個批次的庫存」，庫存不變。
+【盤點】
+4. 直接改成實際點到的數量。可以是 0，不能是負數。
+【共同】
+5. 家人先改過同一批時要擋下。
+6. 每次都記一筆異動紀錄：取用、丟棄記負數；盤點記「新數量 − 原數量」。
+
+照以上規則完成，其他功能不要動。完成後執行 node --test tests/stock.test.js 和 node --test tests/intake.test.js，兩個都要全部通過。通過後給我看差異。這一步先不要 push。</pre></div>
+        <p>送出前先讀一遍規則，等下親手驗收就是在驗這幾條。</p>
+        <div class="prompt"><div class="label">看過差異再貼：推上去、存檔<button class="copy" type="button">複製</button></div><pre>可以，請執行 clasp push -f，然後用 Git 存檔。</pre></div>
+      </li>
+    </ol>
+  </div>
+  <div class="only-backup route">
+    <p>照第 4 段的備援做法：複製 <code>Stock.gs</code> 全部內容給 AI，請它回傳完整的 <code>reduceStock_</code> 和 <code>adjust_</code> 兩個函式，替換後存檔。</p>
+  </div>
+
+  <h3>親手驗收</h3>
+  <table class="verify">
+    <thead><tr><th>操作</th><th>應該看到</th><th>不該看到</th><th>✓</th></tr></thead>
+    <tbody>
+      <tr><td>鮮乳卡片按「－」一次</td><td class="ok">變 2 瓶；查看與修改裡，效期較早（今天＋3）那批變 0，較晚那批仍是 2</td><td class="no">扣到較晚那一批</td><td class="chk"><input type="checkbox" data-k="s5-quick" aria-label="完成"></td></tr>
+      <tr><td>鮮乳較晚那批 → 登記取用 → 本次數量 5</td><td class="ok">「數量超過這個批次的庫存」；你填的 5 還在；數量仍是 2</td><td class="no">數量變成 −3</td><td class="chk"><input type="checkbox" data-k="s5-over" aria-label="完成"></td></tr>
+      <tr><td>本次數量填 0 或 −1</td><td class="ok">提示數量必須大於零，數量不變</td><td class="no">送出成功</td><td class="chk"><input type="checkbox" data-k="s5-neg" aria-label="完成"></td></tr>
+      <tr><td>衛生紙 → 盤點 → 盤點後數量 3；再登記丟棄 1</td><td class="ok">先變 3 串，再變 2 串</td><td class="no">「還沒做：盤點」</td><td class="chk"><input type="checkbox" data-k="s5-adjust" aria-label="完成"></td></tr>
+      <tr><td>回試算表 StockMovements</td><td class="ok">新增三列：<code>consume</code> −1、<code>adjust</code> +2、<code>discard</code> −1</td><td class="no">超額那次也留下紀錄；Batches 出現負數</td><td class="chk"><input type="checkbox" data-k="s5-sheet" aria-label="完成"></td></tr>
+    </tbody>
+  </table>
+  <div class="note">停點：入庫、搜尋、修改、取用都要過。沒過的，下一段開始前換存檔點。</div>
+  <details class="stuck"><summary>卡住了？</summary><div><table><tr><td>改壞了／出現錯誤</td><td>照出錯回報四件事告訴 Agent，請它先找原因、不要直接改。<a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#project" target="_blank" rel="noopener">課前 02 專案管理 ↗</a></td></tr></table></div></details>
+  <p class="behind">跟不上？<a href="練習檔案/3-跟不上接第6段.zip" download>下載 3-跟不上接第6段.zip</a>，下一段開始前照<a href="#swap">換存檔點的步驟</a>做，從第 6 段接著做。</p>
+</div>
+</section>
+
+<!-- 6 -->
+<section class="seg" id="s6">
+<div class="wrap">
+    <h2>6｜提醒規則與今日首頁</h2>
+  <div class="progress-card focus"><div><b>已做好</b><span>入庫、取用與盤點</span></div><div><b>這段要做</b><span>即期／過期／低庫存提醒、今日首頁</span></div><div><b>還缺</b><span>購物</span></div></div>
+  <p class="lede">「什麼算快過期」「什麼算不夠用」全部寫在 <code>Rules.gs</code> 一個檔。首頁、物品頁都問它，所以改這一個檔，整個網頁的判斷一起變。</p>
+  <div class="goal"><b>這一段要改</b><span>效期狀態與低庫存兩項提醒判斷，最後改一個提醒天數</span></div>
+
+  <h3>先看還沒做的樣子 <span class="silent">不會報錯</span></h3>
+  <p>現在每一批都顯示「效期未填」，首頁沒有任何提醒。網頁不會說「還沒做」，這種錯只能靠你知道「應該是什麼」才抓得到。</p>
+
+  <div class="only-main route">
+    <ol class="steps">
+      <li><b>照規則實作、測試，看過差異再推上去</b>
+        <div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>這段要做效期與低庫存提醒，規則如下：
+
+【效期】
+1. 沒填效期：顯示「效期未填」，不算即期，也不算過期。
+2. 昨天以前到期：已過期。今天到期不算過期。
+3. 距離到期在提醒天數以內：即期。今天到期、剛好第 N 天都算。
+4. 提醒天數：食品 7、藥品 30、日用品 30、其他 14。食品先維持 7 天。
+5. 其他情況：正常。
+【低庫存】
+6. 沒填下限：不判斷。
+7. 庫存小於下限才提醒，剛好等於不提醒。
+
+照以上規則完成，其他功能不要動。完成後執行 node --test tests/rules.test.js tests/home.test.js，全部要通過。給我看差異。這一步先不要 push。</pre></div>
+        <p>送出前先讀一遍規則，等下親手驗收就是在驗這幾條。</p>
+        <div class="prompt"><div class="label">看過差異再貼：推上去、存檔<button class="copy" type="button">複製</button></div><pre>可以，請執行 clasp push -f，然後用 Git 存檔。</pre></div>
+      </li>
+    </ol>
+  </div>
+  <div class="only-backup route">
+    <p>複製 <code>Rules.gs</code> 全部內容給 AI，請它回傳完整的 <code>classifyExpiry_</code> 和 <code>isLowStock_</code>。提示詞同第 4 段，函式名稱換掉即可。</p>
+  </div>
+
+  <h3>親手驗收：準備邊界資料</h3>
+  <p>先入庫兩樣新東西：「優格」食品、單位「盒」，兩批各 1 盒，效期分別是<strong>昨天</strong>和<strong>今天</strong>；「吐司」食品、單位「條」、1 條、效期<strong>今天＋5</strong>。</p>
+  <table class="verify">
+    <thead><tr><th>看哪裡</th><th>應該看到</th><th>不該看到</th><th>✓</th></tr></thead>
+    <tbody>
+      <tr><td>優格兩批</td><td class="ok">昨天那批「已過期」；今天那批「即期」（今天到期還不算過期）</td><td class="no">今天那批顯示已過期</td><td class="chk"><input type="checkbox" data-k="s6-yogurt" aria-label="完成"></td></tr>
+      <tr><td>吐司</td><td class="ok">即期（食品 7 天內提醒）</td><td class="no">正常</td><td class="chk"><input type="checkbox" data-k="s6-toast" aria-label="完成"></td></tr>
+      <tr><td>洗衣精（1 瓶、下限 2、沒填效期）</td><td class="ok">「低庫存」；效期顯示「效期未填」</td><td class="no">空白效期被當成已過期</td><td class="chk"><input type="checkbox" data-k="s6-low" aria-label="完成"></td></tr>
+      <tr><td>鮮乳（2 瓶、下限 2）</td><td class="ok">沒有低庫存（剛好等於不提醒）</td><td class="no">出現低庫存</td><td class="chk"><input type="checkbox" data-k="s6-equal" aria-label="完成"></td></tr>
+      <tr><td>首頁</td><td class="ok">「快到期」2、下方寫「另有 1 件已過期」；「先處理這些」清單有優格、吐司、洗衣精，數字和清單對得上</td><td class="no">卡片數字和清單筆數不一致</td><td class="chk"><input type="checkbox" data-k="s6-home" aria-label="完成"></td></tr>
+    </tbody>
+  </table>
+
+  <h3>改一條規則：食品 7 天 → 3 天</h3>
+  <div class="only-main route">
+    <div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>請把 src/Rules.gs 開頭 DEFAULT_RULES 的食品即期天數從 7 改成 3，只改這個數字。tests/rules.test.js 要一起改兩處，其他測試不要動：
+1. AC07 的日期 '2026-12-08'、'2026-12-09' 改成 '2026-12-04'、'2026-12-05'（第 3 天即期、第 4 天正常），標題的 day7 day8 改成 day3 day4。
+2.「Settings override food warning to 3」這條在預設變成 3 之後驗不出東西，改成覆寫為 5 天，預期結果改成 expiring，標題一併改成 5。
+跑 node --test tests/rules.test.js，通過後給我看改了哪裡。這一步先不要 push。</pre></div>
+    <div class="prompt"><div class="label">看過差異再貼：推上去、存檔<button class="copy" type="button">複製</button></div><pre>可以，請執行 clasp push -f，然後用 Git 存檔。</pre></div>
+  </div>
+  <div class="only-backup route">
+    <p>在 <code>Rules.gs</code> 開頭找到 <code>food: 7, // 食品</code>，把 7 改成 3，存檔。</p>
+  </div>
+  <table class="verify">
+    <thead><tr><th>看哪裡</th><th>應該看到</th><th>不該看到</th><th>✓</th></tr></thead>
+    <tbody>
+      <tr><td>吐司（今天＋5）</td><td class="ok">不再是即期</td><td class="no">還是即期（可能沒 push 或改錯地方）</td><td class="chk"><input type="checkbox" data-k="s6-rule" aria-label="完成"></td></tr>
+      <tr><td>優格今天那批、首頁</td><td class="ok">優格仍是即期；首頁「快到期」變成 1</td><td class="no">藥品、日用品的提醒也跟著變</td><td class="chk"><input type="checkbox" data-k="s6-rule2" aria-label="完成"></td></tr>
+    </tbody>
+  </table>
+  <details class="stuck"><summary>做得快？再改一條</summary><div>
+    <p>讓首頁的「低庫存」排在「即期」前面：只改 <code>DEFAULT_RULES.homePriority</code> 陣列的順序，所有代碼都要保留。改完看首頁「先處理這些」的順序。</p>
+  </div></details>
+  <details class="stuck"><summary>卡住了？</summary><div><table><tr><td>改壞了／出現錯誤</td><td>照出錯回報四件事告訴 Agent，請它先找原因、不要直接改。<a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#project" target="_blank" rel="noopener">課前 02 專案管理 ↗</a></td></tr></table></div></details>
+  <p class="behind">跟不上？<a href="練習檔案/4-跟不上接第7段.zip" download>下載 4-跟不上接第7段.zip</a>，照<a href="#swap">換存檔點的步驟</a>做，直接接第 7 段。</p>
+  <div class="note">停點：全班四分之一以上沒完成核心流程時，老師會把第 9 段改成救援時間，兩個帳號與照片辨識改課後做。</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="seg" id="s7">
+<div class="wrap">
+    <h2>7｜購物清單：認領、買回、入庫</h2>
+  <div class="progress-card focus"><div><b>已做好</b><span>入庫、取用、提醒與首頁</span></div><div><b>這段要做</b><span>購物認領、買回入庫</span></div><div><b>還缺</b><span>（課堂範圍內）無</span></div></div>
+  <p class="lede">一筆購物需求會走過：待購買 → 購買中 → 已買回。同一筆只能一人認領；買回時直接入庫，按兩次也只能入庫一次。</p>
+  <div class="goal"><b>這一段要改</b><span>認領購物需求、確認買回</span></div>
+
+  <div class="only-main route">
+    <ol class="steps">
+      <li><b>照規則實作、測試，看過差異再推上去</b>
+        <div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>這段要做購物認領與確認買回，規則如下：
+
+【認領】
+1. 只有「待購買」可以認領；認領後變「購買中」，記下認領人。
+2. 別的家人已經認領時擋下，並顯示是誰認領的。
+3. 已買回、已取消的不能認領。
+【確認買回】
+4. 「待購買」或「購買中」才能確認買回；買到的東西直接入庫，需求變「已買回」。
+5. 已買回的再按一次：提示「這筆已買回，不能重複入庫」，庫存不再增加。
+6. 已取消的擋下。
+【共同】
+7. 家人先改過同一筆時要擋下。
+8. 「是誰認領的」和「已經買回」要先檢查，再檢查有沒有被改過，使用者才看得到這兩句提示。
+
+照以上規則完成，其他功能不要動。完成後執行 node --test tests/shopping.test.js，全部要通過。給我看差異。這一步先不要 push。</pre></div>
+        <p>送出前先讀一遍規則，等下親手驗收就是在驗這幾條。</p>
+        <div class="prompt"><div class="label">看過差異再貼：推上去、存檔<button class="copy" type="button">複製</button></div><pre>可以，請執行 clasp push -f，然後用 Git 存檔。</pre></div>
+      </li>
+    </ol>
+  </div>
+  <div class="only-backup route">
+    <p>複製 <code>Shopping.gs</code> 全部內容給 AI，請它回傳完整的 <code>claimShopping_</code> 和 <code>confirmPurchase_</code>。</p>
+  </div>
+
+  <h3>親手驗收</h3>
+  <table class="verify">
+    <thead><tr><th>操作</th><th>應該看到</th><th>不該看到</th><th>✓</th></tr></thead>
+    <tbody>
+      <tr><td>首頁洗衣精「低庫存」→ 加入購物</td><td class="ok">「已加入購物清單」；首頁「要買」變 1</td><td class="no">按兩次出現兩筆洗衣精需求</td><td class="chk"><input type="checkbox" data-k="s7-add" aria-label="完成"></td></tr>
+      <tr><td>購物清單 → 洗衣精 → 認領</td><td class="ok">狀態變「購買中」，顯示你的名字</td><td class="no">「還沒做：認領購物」</td><td class="chk"><input type="checkbox" data-k="s7-claim" aria-label="完成"></td></tr>
+      <tr><td>確認買回 → 數量 2、儲藏櫃 → 確認買回並入庫</td><td class="ok">需求變「已買回」；物品頁洗衣精 3 瓶，低庫存消失；首頁「要買」回到 0</td><td class="no">需求還在待購買</td><td class="chk"><input type="checkbox" data-k="s7-buy" aria-label="完成"></td></tr>
+      <tr><td>新增購物需求「垃圾袋」1 包 → 認領 → 確認買回時連按兩下送出</td><td class="ok">只入庫一次</td><td class="no">Batches 出現兩筆垃圾袋</td><td class="chk"><input type="checkbox" data-k="s7-double" aria-label="完成"></td></tr>
+      <tr><td>回試算表</td><td class="ok">ShoppingItems 兩列 status 都是 <code>done</code>；Batches 洗衣精與垃圾袋各多一列</td><td class="no">重複的批次</td><td class="chk"><input type="checkbox" data-k="s7-sheet" aria-label="完成"></td></tr>
+    </tbody>
+  </table>
+  <details class="stuck"><summary>卡住了？</summary><div><table><tr><td>改壞了／出現錯誤</td><td>照出錯回報四件事告訴 Agent，請它先找原因、不要直接改。<a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#project" target="_blank" rel="noopener">課前 02 專案管理 ↗</a></td></tr></table></div></details>
+  <p class="behind">跟不上？<a href="練習檔案/5-跟不上接第8段（完成版）.zip" download>下載 5-跟不上接第8段（完成版）.zip</a>，照<a href="#swap">換存檔點的步驟</a>做，直接接第 8 段。</p>
+</div>
+</section>
+
+<!-- 9 -->
+<section class="seg" id="s8">
+<div class="wrap">
+  <h2>8｜部署正式版，用手機打開</h2>
+  <div class="progress-card focus"><div><b>已做好</b><span>課堂範圍的功能全部做好</span></div><div><b>這段要做</b><span>部署成手機打得開的正式網址</span></div><div><b>還缺</b><span>兩個帳號與照片辨識</span></div></div>
+  <p class="lede">/dev 只給自己測試。拿到 /exec 正式網址，手機才打得開。</p>
+  <ol class="steps"><li><b>新增部署作業</b>Apps Script 右上角「部署 → 新增部署作業」→ 齒輪選「網頁應用程式」。</li><li><b>填三個欄位</b><table class="tbl"><tr><th>說明</th><td>課堂版</td></tr><tr><th>執行身分</th><td>存取網頁應用程式的使用者</td></tr><tr><th>誰可以存取</th><td>只有我自己</td></tr></table></li><li><b>部署、複製網址</b>按「部署」→ 複製結尾是 <code>/exec</code> 的網址。</li><li><b>傳到手機</b>寄給自己或用 LINE 傳給自己。手機瀏覽器要登入<strong>同一個</strong>上課帳號，第一次打開要再授權一次。</li><li><b>手機加入主畫面</b>iPhone 用 Safari：分享 → 「加入主畫面」。Android 用 Chrome：右上角「⋮」→ 「加到主畫面」。這只是捷徑，不會離線或推播。</li></ol>
+  <table class="verify"><thead><tr><th>檢查</th><th>應該看到</th><th>不該看到</th><th>✓</th></tr></thead><tbody><tr><td>手機開 /exec</td><td class="ok">你的物品、首頁提醒；按「－」能扣數量</td><td class="no">「你不是這個家庭的成員」（手機帳號不同）</td><td class="chk"><input type="checkbox" data-k="s8-phone" aria-label="完成"></td></tr><tr><td>電腦和手機各看一次首頁</td><td class="ok">數字一樣</td><td class="no">手機是舊版畫面</td><td class="chk"><input type="checkbox" data-k="s8-same" aria-label="完成"></td></tr></tbody></table>
+  <div class="warn"><b>之後更新程式檔：</b>部署 → 管理部署作業 → 編輯（鉛筆）→ 版本選「新版本」→ 部署。這樣才會保留原網址，只換版本；不要用「新增部署作業」，那會得到另一個網址。</div>
+</div>
+</section>
+
+<!-- 10 -->
+<section class="seg" id="s9">
+<div class="wrap">
+  <h2>9｜兩個帳號與照片草稿（學員實作）</h2>
+  <p class="lede">先讓夥伴實際操作，再移除共用權限，最後才設定金鑰。被分享試算表的人有編輯權，可以打開綁定的 Apps Script 看到指令碼屬性裡的金鑰。</p>
+  <h3>9A｜兩個帳號</h3>
+  <ol class="steps"><li><b>兩人一組互加</b>落單的人用自己的另一個 Google 帳號。對方會看到你的 Email、能編輯你的練習試算表；試算表只放虛構資料。</li><li><b>改部署設定</b>部署 → 管理部署作業 → 編輯 → 「誰可以存取」改「任何擁有 Google 帳戶的使用者」、版本選「新版本」→ 部署。</li><li><b>加入夥伴</b>管理後台 → 成員與權限 → 新增家庭成員；角色選「家庭成員」，不是「管理者」。</li><li><b>夥伴打開網址</b>把 /exec 網址傳給夥伴；第一次會要求授權。出現「Google 尚未驗證」時，確認是同組夥伴的網址才繼續。</li></ol>
+  <table class="verify"><thead><tr><th>檢查</th><th>應該看到</th><th>不該看到</th><th>✓</th></tr></thead><tbody><tr><td>夥伴操作</td><td class="ok">夥伴看得到物品；扣一次數量後，你重新整理也同步</td><td class="no">夥伴看不到物品，或你這邊數量沒變</td><td class="chk"><input type="checkbox" data-k="s9-share" aria-label="完成"></td></tr><tr><td>夥伴的畫面</td><td class="ok">只有一般功能</td><td class="no">看得到管理功能</td><td class="chk"><input type="checkbox" data-k="s9-no-admin" aria-label="完成"></td></tr><tr><td>收尾 1：停用夥伴</td><td class="ok">夥伴重新整理被拒絕</td><td class="no">夥伴仍能使用</td><td class="chk"><input type="checkbox" data-k="s9-clean" aria-label="完成"></td></tr><tr><td>收尾 2：試算表「共用」</td><td class="ok">名單只剩自己</td><td class="no">名單裡還有夥伴</td><td class="chk"><input type="checkbox" data-k="s9-unshare" aria-label="完成"></td></tr><tr><td>收尾 3：部署</td><td class="ok">「誰可以存取」是「只有我自己」</td><td class="no">仍是「任何擁有 Google 帳戶的使用者」</td><td class="chk"><input type="checkbox" data-k="s9-private" aria-label="完成"></td></tr></tbody></table>
+  <h3>9B｜照片草稿辨識</h3>
+  <ol class="steps"><li><b>先確認收尾</b>試算表共用名單只剩自己。</li><li><b>設定金鑰</b>到 Google AI Studio 建立 API 金鑰 → Apps Script「專案設定 → 指令碼屬性」新增 <code>GEMINI_API_KEY</code>。</li><li><b>辨識並確認</b>入庫頁選一張家用品照片 → 「辨識照片」→ 檢查草稿 → 「確認入庫」。</li></ol>
+  <div class="warn">金鑰只貼在指令碼屬性；不貼給 Agent 或 AI 對話、不寫進程式、試算表、截圖或 Git。不要拍病人資料、人臉、地址；照片會送到 Gemini。免費額度與模型可用性以 AI Studio 當下顯示為準。</div>
+  <ul class="list"><li><input type="checkbox" data-k="s9-draft" aria-label="完成"><span>草稿上的名稱、效期，和實物有沒有不一樣？哪一欄最常錯？</span></li><li><input type="checkbox" data-k="s9-confirm" aria-label="完成"><span>沒有按「確認入庫」之前，試算表有沒有多資料？（應該沒有）</span></li><li><input type="checkbox" data-k="s9-key" aria-label="完成"><span>金鑰放在哪裡？（指令碼屬性，不在程式或試算表裡）</span></li></ul>
+  <p class="behind">卡住了：未設定金鑰訊息、管理後台的照片草稿辨識被停用、模型名稱不可用（<code>GEMINI_MODEL</code>）；申請不到金鑰就改看同學或老師的畫面。課後不用就刪掉指令碼屬性並在 AI Studio 撤銷金鑰。</p>
+</div>
+</section>
+
+<!-- 10 -->
+<section class="seg" id="s10">
+<div class="wrap">
+    <h2>10｜課後練手</h2>
+  <ol class="steps">
+    <li><b>收工</b><span class="m-only">請 Agent 更新 PROGRESS.md（收工提示詞見<a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#project" target="_blank" rel="noopener">課前 02 專案管理 ↗</a>）。想留存檔點，請它用 Git 存檔。</span><span class="b-only">把今天完成的項目和卡點寫下來，下次貼給 AI 當背景。</span></li>
+  </ol>
+
+  <h3>課後可以做</h3>
+  <div class="magnets">
+    <div class="magnet"><b>讓家人一起用</b>照第 9 段：改部署的「誰可以存取」、到「管理後台 → 成員與權限」加入家人，使用完要停用並確認共用已移除。</div>
+    <div class="magnet"><b>家務待辦與保養</b>畫面已經在，試試每週家務與每 3 個月換濾心，看下一次日期怎麼排。</div>
+    <div class="magnet"><b>照片辨識</b>照第 9 段：先確認共用名單只剩自己，再把金鑰放進「專案設定 → 指令碼屬性」的 <code>GEMINI_API_KEY</code>。</div>
+    <div class="magnet"><b>換成你的題目</b>拿課前寫的 SPEC，把物品換成藥品、急救包或單位耗材。</div>
+  </div>
+  <div class="only-main route">
+    <div class="prompt"><div class="label">換成自己的題目：貼給 Agent<button class="copy" type="button">複製</button></div><pre>這個專案目前是家庭物品管理。我想改成管理【<span class="fill">你的題目，例如：家中藥品</span>】。這是我的 SPEC：【<span class="fill">貼上課前寫的 SPEC</span>】。
+請先比對兩者，列出哪些可以直接沿用、哪些要改（分類、位置、提醒規則、畫面文字），以及第一個最小的修改切片。先不要修改檔案，等我確認。</pre></div>
+  </div>
+</div>
+</section>
+<!-- 附 -->
+<section class="seg" id="s11">
+<div class="wrap">
+    <h2>附｜今天的練習和實際開發差在哪</h2>
+  <p class="lede">今天是模擬專案：起始包已經有現成的程式檔和測試檔。實際開發多半要自己準備。</p>
+  <table class="compare"><thead><tr><th>項目</th><th>今天</th><th>實際</th><th>重點</th></tr></thead><tbody><tr><td>起點</td><td>現成起始包，缺 4 個功能</td><td>通常從空資料夾開始</td><td>今天練指揮 Agent，不練從零設計</td></tr><tr><td>測試</td><td>已附 5 份測試檔</td><td>多半要自己請 Agent 寫</td><td>今天的標準是別人先定好的</td></tr><tr><td>驗收</td><td>講義附好檢查表</td><td>要自己從 SPEC 寫條件</td><td>沒寫進驗收的規則，壞了常不報錯</td></tr><tr><td>需求</td><td>固定，順序排好</td><td>可能中途改、互相衝突</td><td>今天不會遇到改需求</td></tr><tr><td>提示詞</td><td>完整提示詞，複製即用</td><td>要自己整理規則與範圍</td><td>這是示範寫法，不是萬用咒語</td></tr><tr><td>出錯</td><td>有卡關表、救援包可換</td><td>通常靠 Git 還原、看 log</td><td>所以每段都要 Git 存檔</td></tr><tr><td>資料</td><td>示範資料、測試帳號</td><td>可能是真實使用者資料</td><td>上線前要重查權限與個資</td></tr><tr><td>完成</td><td>跟上進度、打勾</td><td>上線後還要維護、改版</td><td>今天只做到第一輪</td></tr></tbody></table>
+  <p class="muted">「實際」欄是一般做法，依專案與團隊而定。</p>
+</div>
+</section>
+</main>
+<a class="to-list" id="toList" href="#toc">↑ 回到清單</a>
+<div class="seg-btns float-route" id="floatRoute" role="group" aria-label="切換路線">
+  <button type="button" data-route="main" aria-pressed="true">主線</button>
+  <button type="button" data-route="backup" aria-pressed="false">備援</button>
+</div>
+
+<footer>
+  <div class="wrap">
+    12/12 GAS 工作坊下午講義。示範資料皆為虛構。課堂只用模擬資料；病人資料、密碼、API 金鑰不要交給 AI。
+  </div>
+</footer>
+
+<script>
+(function () {
+  // 老師設定：備援路線的範本試算表網址（已設為「知道連結的人可檢視」，只能放模擬資料）。留空時按鈕呈灰色、不能點。
+  var TEMPLATES = { 'v0': '', 'v1': '', 'v2': '', 'v2-5': '', 'v3': '' };
+
+  var store = (function () {
+    try {
+      var k = '__t';
+      localStorage.setItem(k, k);
+      localStorage.removeItem(k);
+      return localStorage;
+    } catch (e) {
+      return null; // 封鎖本機儲存時，勾選仍可用，只是關頁後不保留。
+    }
+  })();
+  function load(key, fallback) {
+    try { return store ? JSON.parse(store.getItem(key)) || fallback : fallback; } catch (e) { return fallback; }
+  }
+  function save(key, value) {
+    try { if (store) store.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+
+  // 範本連結
+  Object.keys(TEMPLATES).forEach(function (id) {
+    var url = TEMPLATES[id];
+    document.querySelectorAll('[data-template="' + id + '"]').forEach(function (a) {
+      if (url) { a.href = url; return; }
+      a.removeAttribute('href');
+      a.setAttribute('aria-disabled', 'true');
+    });
+  });
+
+  // 路線切換
+  var routeBtns = document.querySelectorAll('[data-route]');
+  function setRoute(route) {
+    document.body.classList.toggle('backup', route === 'backup');
+    routeBtns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.route === route)); });
+    save('handout-route', route);
+  }
+  // 兩條路線的區塊高度不同，切換後把目前看到的標題留在原位
+  function switchRoute(route) {
+    var anchor = null;
+    document.querySelectorAll('main h2, main h3, main li').forEach(function (el) {
+      if (el.closest('.only-main, .only-backup, .m-only, .b-only') || !el.offsetParent) return;
+      if (el.getBoundingClientRect().top <= window.innerHeight / 2) anchor = el;
+    });
+    var before = anchor && anchor.getBoundingClientRect().top;
+    setRoute(route);
+    if (anchor) window.scrollBy({ top: anchor.getBoundingClientRect().top - before, behavior: 'instant' });
+  }
+  routeBtns.forEach(function (b) { b.addEventListener('click', function () { switchRoute(b.dataset.route); }); });
+  setRoute(load('handout-route', 'main'));
+
+  // 勾選進度
+  var done = load('handout-progress', {});
+  var boxes = document.querySelectorAll('input[type=checkbox][data-k]');
+  function paint() {
+    var n = 0;
+    boxes.forEach(function (b) {
+      var row = b.closest('tr, li');
+      if (row) row.classList.toggle('checked', b.checked);
+      if (b.checked) n++;
+    });
+    document.getElementById('meterFill').style.width = Math.round(n / boxes.length * 100) + '%';
+    document.getElementById('meterText').textContent = '已勾選 ' + n + ' / ' + boxes.length + ' 項';
+  }
+  boxes.forEach(function (b) {
+    b.checked = !!done[b.dataset.k];
+    b.addEventListener('change', function () {
+      done[b.dataset.k] = b.checked;
+      save('handout-progress', done);
+      paint();
+    });
+  });
+  paint();
+
+  // 複製提示詞
+  // 先用剪貼簿 API；被瀏覽器拒絕時改用舊做法；兩者都失敗就幫學員選取文字，讓他按 Ctrl+C。
+  function legacyCopy(text) {
+    var t = document.createElement('textarea');
+    t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(t);
+    return ok;
+  }
+  function copyText(text) {
+    var api = navigator.clipboard && window.isSecureContext ? navigator.clipboard.writeText(text) : Promise.reject();
+    return api.catch(function () {
+      if (!legacyCopy(text)) throw new Error('copy failed');
+    });
+  }
+  function selectNode(node) {
+    var range = document.createRange();
+    range.selectNodeContents(node);
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var pre = btn.closest('.prompt').querySelector('pre');
+      copyText(pre.innerText.trim()).then(function () {
+        btn.textContent = '已複製'; btn.classList.add('done');
+      }, function () {
+        selectNode(pre);
+        btn.textContent = '已選取，按 Ctrl+C';
+      });
+      setTimeout(function () { btn.textContent = '複製'; btn.classList.remove('done'); }, 2500);
+    });
+  });
+
+  // 回到清單：清單在畫面上時不顯示
+  var toList = document.getElementById('toList');
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) { toList.hidden = entries[0].isIntersecting; }, { rootMargin: '-130px 0px 0px 0px' }).observe(document.querySelector('#toc .tl'));
+  }
+  // 右下角路線切換：頁首那組按鈕看得到時不顯示
+  var floatRoute = document.getElementById('floatRoute');
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) { floatRoute.hidden = entries[0].isIntersecting; }, { rootMargin: '-130px 0px 0px 0px' }).observe(document.querySelector('.hero .seg-btns'));
+  }
+
+  // 導覽高亮目前章節
+  var links = document.querySelectorAll('.jump a');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        links.forEach(function (a) {
+          var on = a.getAttribute('href') === '#' + e.target.id;
+          a.classList.toggle('on', on);
+          if (on && a.scrollIntoView) a.parentNode.scrollLeft = a.offsetLeft - 20;
+        });
+      });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    document.querySelectorAll('section.seg').forEach(function (s) { io.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>
