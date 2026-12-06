@@ -279,7 +279,7 @@ footer { padding: 40px 0 70px; color: var(--muted); font-size: 14px; }
     <ol class="steps">
       <li><b>解壓到 GAS練習</b>例如換到 V1：得到 <code>GAS練習/home-v1</code>。</li>
       <li><b>在 Agent 開啟新資料夾，接上同一個試算表</b>
-        <div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>請把 ../<span class="fill">home-v0</span>/.clasp.json 複製到目前資料夾，確認 scriptId 和原本相同，然後執行 clasp push -f。接著在這個資料夾執行 git init，把目前的檔案存成第一版，確認 .clasp.json 不在裡面；沒有設定姓名或 Email 就只在這個資料夾設成 student、student@example.com。如果找不到 ../<span class="fill">home-v0</span>/.clasp.json，先停下來向我要指令碼 ID，不要自己猜。不要修改其他檔案。</pre></div>
+        <div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>請把 ../<span class="fill">home-v0</span>/.clasp.json 複製到目前資料夾，確認 scriptId 和原本相同，然後執行 clasp push -f。接著先執行 git --version；沒有安裝 Git 就跳過 git init 和存檔，不要自己安裝，其餘照做。有 Git 就在這個資料夾執行 git init，把目前的檔案存成第一版，確認 .clasp.json 不在裡面；沒有設定姓名或 Email 就只在這個資料夾設成 student、student@example.com。如果找不到 ../<span class="fill">home-v0</span>/.clasp.json，先停下來向我要指令碼 ID，不要自己猜。不要修改其他檔案。</pre></div>
       </li>
       <li><b>重新整理 /dev 網址</b>資料都還在，上一段的功能已經能用。</li>
     </ol>
@@ -350,22 +350,23 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
 5. 不刪檔案、不用 sudo、不改系統設定。
 6. 金鑰、密碼、個資不寫進程式或文件；金鑰放指令碼屬性。
 7. 我說「收工」時，更新 PROGRESS.md 的已完成功能、還缺功能、下一步。</pre></div></li>
-      <li><b>開始存檔：版本控制交給 Agent</b><a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#project" target="_blank" rel="noopener">課前 02 專案管理 ↗</a><p>補充講義的 GAS 網頁版說「先不接 Git」，那是只用網頁編輯器的做法。我們有本機資料夾，用 Git 存檔，改壞了才回得去。</p><div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>請幫這個資料夾開始版本控制：
+      <li><b>開始存檔：版本控制交給 Agent</b><a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#project" target="_blank" rel="noopener">課前 02 專案管理 ↗</a><p>補充講義的 GAS 網頁版說「先不接 Git」，那是只用網頁編輯器的做法。我們有本機資料夾，有裝 Git 就用 Git 存檔，改壞了才回得去；沒裝 Git 也能繼續，靠 CHANGELOG.md 和 PROGRESS.md 記錄進度。</p><div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>請幫這個資料夾開始版本控制：
+先執行 git --version。沒有安裝 Git 就只做第 3 項，其餘跳過，不要自己安裝。
 1. 執行 git init。
 2. 建立 .gitignore，一定要包含 .clasp.json、.env、node_modules。
 3. 建立 CHANGELOG.md，用白話記錄每次存檔做了什麼。
 4. 把目前狀態存檔，說明寫「需求與規則確定」。
-完成後告訴我存了哪些檔案，確認 .clasp.json 不在裡面。</pre></div></li>
+完成後告訴我存了哪些檔案，確認 .clasp.json 不在裡面；沒裝 Git 就說明跳過了哪幾項。</pre></div></li>
       <li><b>建立試算表與 Apps Script，接上資料夾</b><p>用上課帳號開 sheets.new（Chrome 掛多組帳號請開無痕模式；只掛一組先確認是上課帳號）→ 命名 → 「擴充功能 → Apps Script」→ 齒輪「專案設定」→ 複製「指令碼 ID」。</p><div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>請建立 .clasp.json，scriptId 用【<span class="fill">貼上你的指令碼 ID</span>】，rootDir 設成 src。先不要 push。</pre></div><p>做法和第 3 段一樣。不用 <code>clasp create</code>，因為它會另外建一個沒綁試算表的專案。</p></li>
       <li><b>排功能順序，決定第一版只做什麼</b><div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>請讀 SPEC.md，把功能排成開發順序。第一版只做「畫面＋資料表＋初始化」：每個頁面都打得開、資料表欄位建好、有一個 setupSpreadsheet 函式能建好所有分頁；其他功能的按鈕先顯示「這個功能還沒做」。把其餘功能依順序寫進 PROGRESS.md 的「還缺功能」。先給我看順序，不要寫程式。</pre></div></li>
       <li><b>叫 Agent 做第一版</b><div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>照 SPEC.md 和剛才的順序做第一版。先列出你要建立的檔案清單和每個檔的用途，等我同意再動手。做完寫本機測試，執行 node --test，告訴我通過幾項、失敗幾項，給我看改了哪些檔。先不要 push。</pre></div><p>檔案清單太長（例如超過 15 個檔），請它先砍到最少。</p></li>
       <li><b>推上去、初始化、打開網頁</b><a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#setup" target="_blank" rel="noopener">課前 04 環境準備 ↗</a><div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>可以，請執行 clasp push -f，告訴我推了幾個檔、有沒有錯誤。</pre></div><p>之後照第 3 段「兩條路線接著都做」：執行 setupSpreadsheet → 授權 → 測試部署拿 /dev 網址。</p></li>
-      <li><b>收工：記下做好了什麼、還缺什麼</b><a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#project" target="_blank" rel="noopener">課前 02 專案管理 ↗</a><div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>收工。請更新 PROGRESS.md：已完成功能、還缺功能、下一步；更新 CHANGELOG.md；然後用 Git 存檔，說明寫「第一版：畫面與資料表」。</pre></div><p>下次開新對話，用第 2 段的開工提示詞，Agent 就會說出已做好、還缺、下一步。</p></li>
+      <li><b>收工：記下做好了什麼、還缺什麼</b><a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#project" target="_blank" rel="noopener">課前 02 專案管理 ↗</a><div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>收工。請更新 PROGRESS.md：已完成功能、還缺功能、下一步；更新 CHANGELOG.md；然後，如果這個資料夾已經 git init，再用 Git 存檔，說明寫「第一版：畫面與資料表」。</pre></div><p>下次開新對話，用第 2 段的開工提示詞，Agent 就會說出已做好、還缺、下一步。</p></li>
     </ol>
     <table class="verify"><thead><tr><th>操作</th><th>應該看到</th><th>不該看到</th><th>✓</th></tr></thead><tbody>
       <tr><td>第 2 步之後</td><td class="ok">Agent 先問你問題</td><td class="no">直接產生程式檔</td><td class="chk"><input type="checkbox" data-k="z-ask" aria-label="完成"></td></tr>
       <tr><td>第 3 步之後</td><td class="ok">資料夾只有 README、SPEC、PROGRESS 三個檔；SPEC 有驗收條件</td><td class="no">出現 .gs 或 .html</td><td class="chk"><input type="checkbox" data-k="z-spec" aria-label="完成"></td></tr>
-      <tr><td>第 5 步之後</td><td class="ok">Agent 回報 .gitignore 含 .clasp.json</td><td class="no">.clasp.json 被存進 Git</td><td class="chk"><input type="checkbox" data-k="z-git" aria-label="完成"></td></tr>
+      <tr><td>第 5 步之後</td><td class="ok">Agent 回報 .gitignore 含 .clasp.json（沒裝 Git 可略過）</td><td class="no">.clasp.json 被存進 Git</td><td class="chk"><input type="checkbox" data-k="z-git" aria-label="完成"></td></tr>
       <tr><td>第 8 步之後</td><td class="ok">測試全部通過，Agent 等你同意才 push</td><td class="no">它自己 push 了</td><td class="chk"><input type="checkbox" data-k="z-test" aria-label="完成"></td></tr>
       <tr><td>打開 /dev</td><td class="ok">每頁打得開；按新增出現「這個功能還沒做」</td><td class="no">一直轉圈、別人的資料</td><td class="chk"><input type="checkbox" data-k="z-web" aria-label="完成"></td></tr>
       <tr><td>第 10 步之後</td><td class="ok">PROGRESS 有「已完成功能／還缺功能／下一步」</td><td class="no">只寫「完成」這種看不出功能的字</td><td class="chk"><input type="checkbox" data-k="z-progress" aria-label="完成"></td></tr>
@@ -397,8 +398,8 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
       </li>
       <li><b>讓 Agent 打開 home-v0</b>在 Claude Code 或 Codex 選擇資料夾 <code>GAS練習/home-v0</code>，開一個新對話。<p>要選 <code>home-v0</code> 這個資料夾本身，不是外層的 <code>GAS練習</code>。Agent 說找不到 README 等檔案，就是開錯資料夾。</p></li>
       <li><b>先讓它讀懂專案，不要動手</b><p>今天的練習是模擬軟體開發流程。為了節省課堂時間，起始包已預先準備好各階段的測試檔，可以請 Agent 執行測試，協助檢查功能。</p><a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#ai" target="_blank" rel="noopener">課前 01 AI ↗</a>
-        <div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>開工。請先讀 README.md、SPEC.md、PROGRESS.md、CLAUDE.md，用三句白話告訴我：1. 已經做好哪些功能 2. 還缺哪些功能 3. 下一步要做什麼。先不要修改任何檔案。</pre></div>
-        <p>核對：它應該說出「畫面和資料表已做好」、「還缺入庫、取用、提醒、購物」、「下一步做入庫、搜尋、修改」。說錯就請它再讀一次 PROGRESS.md。</p>
+        <div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>開工。請先讀 README.md、SPEC.md、PROGRESS.md、CLAUDE.md，用三句白話告訴我：1. 已經做好哪些功能 2. 還缺哪些功能 3. 下一步要做什麼。先不要修改任何檔案。另外請執行 node -v 和 clasp --version，只回報版本號。缺哪一個就告訴我，不要自己安裝，也不要修改任何設定。</pre></div>
+        <p>核對：它應該說出「畫面和資料表已做好」、「還缺入庫、取用、提醒、購物」、「下一步做入庫、搜尋、修改」。說錯就請它再讀一次 PROGRESS.md。也要回報 node 和 clasp 的版本；缺的話，回課前 04 環境準備的步驟 3 裝好再繼續。</p>
       </li>
       <li><b>先存一版，改壞了回得去</b>
         <div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>請幫這個資料夾開始版本控制：
@@ -427,7 +428,7 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
   <table class="verify">
     <thead><tr><th>檢查</th><th>應該看到</th><th>不該看到</th><th>✓</th></tr></thead>
     <tbody>
-      <tr><td>版本控制</td><td class="ok">Agent 回報已存第一版，.clasp.json 不在裡面</td><td class="no">.clasp.json 被存進 Git</td><td class="chk"><input type="checkbox" data-k="s2-git" aria-label="完成"></td></tr>
+      <tr><td>版本控制</td><td class="ok">Agent 回報已存第一版，.clasp.json 不在裡面（沒裝 Git 可略過）</td><td class="no">.clasp.json 被存進 Git</td><td class="chk"><input type="checkbox" data-k="s2-git" aria-label="完成"></td></tr>
       <tr><td>修改範圍</td><td class="ok">只有 <code>ViewInventory.html</code> 一行不同</td><td class="no">其他檔案也被改、多了新檔案</td><td class="chk"><input type="checkbox" data-k="s2-scope" aria-label="完成"></td></tr>
       <tr><td>網頁畫面（第 3 段推上去後）</td><td class="ok">「家裡的東西」搜尋框顯示你的新例子</td><td class="no">還是「鮮乳」</td><td class="chk"><input type="checkbox" data-k="s2-web" aria-label="完成"></td></tr>
     </tbody>
@@ -532,7 +533,7 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
         <p>預期：4 項通過 3 項。沒過的那一項用到下一段的「取用」，現在失敗是正常的；其他失敗就請它修。</p>
       </li>
       <li><b>推上去</b>
-        <div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>可以，請執行 clasp push -f，然後用 Git 存檔。</pre></div>
+        <div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>可以，請執行 clasp push -f；如果這個資料夾已經 git init，再用 Git 存檔。</pre></div>
       </li>
     </ol>
   </div>
@@ -607,7 +608,7 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
 
 照以上規則完成，其他功能不要動。完成後執行 node --test tests/stock.test.js 和 node --test tests/intake.test.js，兩個都要全部通過。通過後給我看差異。這一步先不要 push。</pre></div>
         <p>送出前先讀一遍規則，等下親手驗收就是在驗這幾條。</p>
-        <div class="prompt"><div class="label">看過差異再貼：推上去、存檔<button class="copy" type="button">複製</button></div><pre>可以，請執行 clasp push -f，然後用 Git 存檔。</pre></div>
+        <div class="prompt"><div class="label">看過差異再貼：推上去、存檔<button class="copy" type="button">複製</button></div><pre>可以，請執行 clasp push -f；如果這個資料夾已經 git init，再用 Git 存檔。</pre></div>
       </li>
     </ol>
   </div>
@@ -660,7 +661,7 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
 
 照以上規則完成，其他功能不要動。完成後執行 node --test tests/rules.test.js tests/home.test.js，全部要通過。給我看差異。這一步先不要 push。</pre></div>
         <p>送出前先讀一遍規則，等下親手驗收就是在驗這幾條。</p>
-        <div class="prompt"><div class="label">看過差異再貼：推上去、存檔<button class="copy" type="button">複製</button></div><pre>可以，請執行 clasp push -f，然後用 Git 存檔。</pre></div>
+        <div class="prompt"><div class="label">看過差異再貼：推上去、存檔<button class="copy" type="button">複製</button></div><pre>可以，請執行 clasp push -f；如果這個資料夾已經 git init，再用 Git 存檔。</pre></div>
       </li>
     </ol>
   </div>
@@ -687,7 +688,7 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
 1. AC07 的日期 '2026-12-08'、'2026-12-09' 改成 '2026-12-04'、'2026-12-05'（第 3 天即期、第 4 天正常），標題的 day7 day8 改成 day3 day4。
 2.「Settings override food warning to 3」這條在預設變成 3 之後驗不出東西，改成覆寫為 5 天，預期結果改成 expiring，標題一併改成 5。
 跑 node --test tests/rules.test.js，通過後給我看改了哪裡。這一步先不要 push。</pre></div>
-    <div class="prompt"><div class="label">看過差異再貼：推上去、存檔<button class="copy" type="button">複製</button></div><pre>可以，請執行 clasp push -f，然後用 Git 存檔。</pre></div>
+    <div class="prompt"><div class="label">看過差異再貼：推上去、存檔<button class="copy" type="button">複製</button></div><pre>可以，請執行 clasp push -f；如果這個資料夾已經 git init，再用 Git 存檔。</pre></div>
   </div>
   <div class="only-backup route">
     <p>在 <code>Rules.gs</code> 開頭找到 <code>food: 7, // 食品</code>，把 7 改成 3，存檔。</p>
@@ -735,7 +736,7 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
 
 照以上規則完成，其他功能不要動。完成後執行 node --test tests/shopping.test.js，全部要通過。給我看差異。這一步先不要 push。</pre></div>
         <p>送出前先讀一遍規則，等下親手驗收就是在驗這幾條。</p>
-        <div class="prompt"><div class="label">看過差異再貼：推上去、存檔<button class="copy" type="button">複製</button></div><pre>可以，請執行 clasp push -f，然後用 Git 存檔。</pre></div>
+        <div class="prompt"><div class="label">看過差異再貼：推上去、存檔<button class="copy" type="button">複製</button></div><pre>可以，請執行 clasp push -f；如果這個資料夾已經 git init，再用 Git 存檔。</pre></div>
       </li>
     </ol>
   </div>
@@ -813,7 +814,7 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
 <div class="wrap">
     <h2>附｜今天的練習和實際開發差在哪</h2>
   <p class="lede">今天是模擬專案：起始包已經有現成的程式檔和測試檔。實際開發多半要自己準備。</p>
-  <table class="compare"><thead><tr><th>項目</th><th>今天</th><th>實際</th><th>重點</th></tr></thead><tbody><tr><td>起點</td><td>現成起始包，缺 4 個功能</td><td>通常從空資料夾開始</td><td>今天練指揮 Agent，不練從零設計</td></tr><tr><td>測試</td><td>已附 5 份測試檔</td><td>多半要自己請 Agent 寫</td><td>今天的標準是別人先定好的</td></tr><tr><td>驗收</td><td>講義附好檢查表</td><td>要自己從 SPEC 寫條件</td><td>沒寫進驗收的規則，壞了常不報錯</td></tr><tr><td>需求</td><td>固定，順序排好</td><td>可能中途改、互相衝突</td><td>今天不會遇到改需求</td></tr><tr><td>提示詞</td><td>完整提示詞，複製即用</td><td>要自己整理規則與範圍</td><td>這是示範寫法，不是萬用咒語</td></tr><tr><td>出錯</td><td>有卡關表、救援包可換</td><td>通常靠 Git 還原、看 log</td><td>所以每段都要 Git 存檔</td></tr><tr><td>資料</td><td>示範資料、測試帳號</td><td>可能是真實使用者資料</td><td>上線前要重查權限與個資</td></tr><tr><td>完成</td><td>跟上進度、打勾</td><td>上線後還要維護、改版</td><td>今天只做到第一輪</td></tr></tbody></table>
+  <table class="compare"><thead><tr><th>項目</th><th>今天</th><th>實際</th><th>重點</th></tr></thead><tbody><tr><td>起點</td><td>現成起始包，缺 4 個功能</td><td>通常從空資料夾開始</td><td>今天練指揮 Agent，不練從零設計</td></tr><tr><td>測試</td><td>已附 5 份測試檔</td><td>多半要自己請 Agent 寫</td><td>今天的標準是別人先定好的</td></tr><tr><td>驗收</td><td>講義附好檢查表</td><td>要自己從 SPEC 寫條件</td><td>沒寫進驗收的規則，壞了常不報錯</td></tr><tr><td>需求</td><td>固定，順序排好</td><td>可能中途改、互相衝突</td><td>今天不會遇到改需求</td></tr><tr><td>提示詞</td><td>完整提示詞，複製即用</td><td>要自己整理規則與範圍</td><td>這是示範寫法，不是萬用咒語</td></tr><tr><td>出錯</td><td>有卡關表、救援包可換</td><td>通常靠 Git 還原、看 log</td><td>有 Git 的話，每段都要存檔</td></tr><tr><td>資料</td><td>示範資料、測試帳號</td><td>可能是真實使用者資料</td><td>上線前要重查權限與個資</td></tr><tr><td>完成</td><td>跟上進度、打勾</td><td>上線後還要維護、改版</td><td>今天只做到第一輪</td></tr></tbody></table>
   <p class="muted">「實際」欄是一般做法，依專案與團隊而定。</p>
 </div>
 </section>
