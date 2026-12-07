@@ -200,8 +200,8 @@ footer { padding: 40px 0 70px; color: var(--muted); font-size: 14px; }
   .verify td.no::before { content: "不該看到："; font-weight: 800; color: #8A2412; }
   .verify td.chk { position: absolute; right: 4px; top: 6px; width: 40px; }
   .tl li { grid-template-columns: 24px 26px 1fr; row-gap: 4px; }
-  .tl .gets { grid-column: 2 / -1; justify-self: start; }
-  .tl .get { white-space: nowrap; }
+  .tl .gets { grid-column: 2 / -1; justify-self: start; min-width: 0; max-width: 100%; }
+  .tl .get { white-space: normal; overflow-wrap: anywhere; max-width: 100%; padding: 6px 12px; border-radius: 18px; line-height: 1.35; }
 }
 @media print {
   .jump, .toolbar, .copy, .to-list, .float-route { display: none !important; }
