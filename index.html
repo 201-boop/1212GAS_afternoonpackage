@@ -393,7 +393,7 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
         <a class="dl" href="練習檔案/1-起始包.zip" download>下載 1-起始包.zip</a>
         <p>解壓縮，得到資料夾 <code>home-v0</code>。把它整個移到課前建立的「GAS練習」資料夾裡。<a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#setup" target="_blank" rel="noopener">課前 04 環境準備 ↗</a></p>
       </li>
-      <li><b>讓 Agent 打開 home-v0</b>在 Claude Code 或 Codex 選擇資料夾 <code>GAS練習/home-v0</code>，開一個新對話。<p>要選 <code>home-v0</code> 這個資料夾本身，不是外層的 <code>GAS練習</code>。Agent 說找不到 README 等檔案，就是開錯資料夾。</p></li>
+      <li><b>讓 Agent 打開 home-v0</b>在 Claude Code 或 Codex 選擇資料夾 <code>GAS練習/home-v0</code>，開一個新對話。<p>要選 <code>home-v0</code> 這個資料夾本身，不是外層的 <code>GAS練習</code>。Agent 說找不到 README 等檔案，就是開錯資料夾。看到這麼多檔案不用緊張：Agent 只會改需要的部份，其他是已經做好、且互相依賴的部分，刪掉或改動會讓網頁壞掉。</p></li>
       <li><b>先讓它讀懂專案，不要動手</b><p>今天的練習是模擬軟體開發流程。為了節省課堂時間，起始包已預先準備好各階段的測試檔，可以請 Agent 執行測試，協助檢查功能。</p><a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#ai" target="_blank" rel="noopener">課前 01 AI ↗</a>
         <div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>開工。請先讀 README.md、SPEC.md、PROGRESS.md、CLAUDE.md，用三句白話告訴我：1. 已經做好哪些功能 2. 還缺哪些功能 3. 下一步要做什麼。先不要修改任何檔案。另外請執行 node -v 和 clasp --version，只回報版本號。缺哪一個就告訴我，不要自己安裝，也不要修改任何設定。</pre></div>
         <p>核對：它應該說出「畫面和資料表已做好」、「還缺入庫、取用、提醒、購物」、「下一步做入庫、搜尋、修改」。說錯就請它再讀一次 PROGRESS.md。也要回報 node 和 clasp 的版本；缺的話，回課前 04 環境準備的步驟 3 裝好再繼續。<a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#setup" target="_blank" rel="noopener">課前 04 環境準備 ↗</a></p>
