@@ -282,7 +282,7 @@ footer { padding: 40px 0 70px; color: var(--muted); font-size: 14px; }
       </li>
       <li><b>重新整理 /dev 網址</b>資料都還在，上一段的功能已經能用。</li>
     </ol>
-    <p class="muted">第 2 段改的提示字會變回「鮮乳」，這是正常的。</p>
+    <p class="muted">第 2 段改的提示字會變回「鮮乳」，這是正常的。換到 home-v2 時，編輯器裡練習用的 Practice.gs 會消失，也是正常的。</p>
   </div>
   <div class="only-backup route">
     <ol class="steps">
@@ -406,6 +406,7 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
 4. 把目前的檔案存成第一版，說明寫「起始包」。如果 Git 說沒有設定姓名或 Email，只在這個資料夾設定 user.name 為 student、user.email 為 student@example.com，不要用 --global。
 完成後告訴我存了幾個檔案，確認 .clasp.json 不在裡面。</pre></div>
         <p>這只設定在這個練習資料夾，不影響你其他專案。課後要繼續用這個資料夾開發，請 Agent 把這個資料夾的姓名和 Email 改成你自己的。</p>
+        <p>Agent 跳出要寫入 .git 或執行 git 的核准視窗：選「允許」，它只是在存第一版。如果它回報環境禁止寫入、存不了，就當作沒有 Git，照下一句做。</p>
         <p>Agent 說沒有安裝 Git：跳過這一步繼續做；之後提到「給我看差異」時，請它改成列出改前、改後的內容。</p>
       </li>
       <li><b>改一行提示字</b>
@@ -468,7 +469,7 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
       <ul>
         <li>跳出「需要授權」→ 選你的上課帳號。</li>
         <li>出現「Google 尚未驗證這個應用程式」→「進階」→「前往 智慧家庭練習（不安全）」→「允許」。這是你自己的副本，所以會有這個警告。</li>
-        <li>下方執行記錄出現「執行完畢」。</li>
+        <li>下方執行記錄出現「執行完畢」才算成功；出現紅色錯誤文字就是失敗，把錯誤文字貼給 AI，請它先找原因。</li>
       </ul>
     </li>
     <li><b>拿測試網址</b>右上角「部署 → 測試部署作業」→ 類型選「網頁應用程式」→ 複製結尾是 <code>/dev</code> 的網址，用同一個視窗打開。改程式後重新整理這個網址就會看到新版，不用重新部署。</li>
@@ -486,7 +487,7 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
   <details class="stuck"><summary>卡住了？</summary><div><table>
     <tr><td>clasp push 說 Apps Script API 沒開</td><td>到 <a href="https://script.google.com/home/usersettings" target="_blank" rel="noopener">Apps Script 使用者設定</a> 把 API 打開，等一分鐘再 push。<a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#setup" target="_blank" rel="noopener">課前 04 環境準備 ↗</a></td></tr>
     <tr><td>push 成功，編輯器卻沒有新檔</td><td>重新整理編輯器；請 Agent 用 <code>clasp show-authorized-user</code> 確認帳號，並核對 .clasp.json 的 ID 是不是這個專案。<a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#setup" target="_blank" rel="noopener">課前 04 環境準備 ↗</a></td></tr>
-    <tr><td>網頁「無法辨識帳號」或連線失敗</td><td>改用無痕視窗、只登入一個帳號。</td></tr>
+    <tr><td>網頁或編輯器顯示「無法確認你的 Google 帳號」，或連線失敗</td><td>改用無痕視窗、只登入一個帳號。</td></tr>
     <tr><td>網頁說「你不是這個家庭的成員」</td><td>開網頁的帳號和執行 setupSpreadsheet 的帳號不同。換回同一個帳號。</td></tr>
     <tr><td>這段快結束了還沒好</td><td>舉手請助教，助教會優先處理。</td></tr>
   </table></div></details>
@@ -498,7 +499,7 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
 <div class="wrap">
     <h2>4｜入庫、搜尋、修改，取用、丟棄、盤點</h2>
   <div class="progress-card focus"><div><b>已做好</b><span>畫面、資料表</span></div><div><b>這段要做</b><span>入庫、搜尋、修改，取用、丟棄、盤點</span></div><div><b>還缺</b><span>提醒、購物</span></div></div>
-  <p class="lede">分兩輪完成：先入庫、搜尋、修改，再取用、丟棄、盤點；兩輪都核對過，再一起推上去、存檔。</p>
+  <p class="lede">分兩輪完成：先入庫、搜尋、修改，再取用、丟棄、盤點；每一輪做完，都先推上去、在網頁親手驗收，過了再做下一輪。</p>
   <p class="m-only"><strong>跟 AI 說需求的句型：什麼情況＋應該怎樣＋不可以怎樣。</strong></p>
   <div class="goal"><b>這一段要改</b><span>入庫、搜尋、修改物品</span></div>
 
@@ -527,7 +528,8 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
 
 照以上規則完成，其他功能不要動。完成後執行 node --test tests/intake.test.js，告訴我通過幾項、失敗幾項。給我看改了哪些地方，再問我要不要 push。</pre></div>
         <p>送出前先讀一遍規則，等下親手驗收就是在驗這幾條。</p>
-        <p>預期：4 項通過 3 項。沒過的那一項用到下一段的「取用」，現在失敗是正常的；其他失敗就請它修。</p>
+        <p>預期：4 項中通過 3 項、失敗 1 項。失敗的那一項用到下一段的「取用」，現在失敗是正常的；其他失敗就請它修。</p>
+        <div class="prompt"><div class="label">看過差異再貼：推上去、存檔<button class="copy" type="button">複製</button></div><pre>可以，請執行 clasp push -f；如果這個資料夾已經 git init，再用 Git 存檔。</pre></div>
       </li>
     </ol>
   </div>
@@ -552,7 +554,7 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
 9. 修改後的欄位一樣要通過檢查。
 10. 這個物品還有庫存時不能改單位。
 這一次只做 Intake.gs 裡的 intake_（對應【入庫】）。照規則完成。
-限制：只回傳完整的函式（從 function 那一行到最後的右大括號）；其他函式、其他檔案都不要動，不要新增函式。寫入只能用註解提到的 insertRow_，不要直接用 SpreadsheetApp。
+限制：只回傳完整的函式（從 function 那一行到最後的右大括號）；其他函式、其他檔案都不要動，不要新增函式。寫入只能用註解提到的函式（例如 insertRow_、updateRow_），不要直接用 SpreadsheetApp。
 回傳程式前，先用白話說明你怎麼處理每一條規則（用規則編號對應）；回傳後再自己檢查一遍，哪一條沒做到就直接告訴我。
 
 <span class="fill">貼上 Intake.gs 全部內容</span></pre></div><div class="note">這個提示詞有三個部分：<b>規則清單</b>（驗收時就是核對這幾條）、<b>限制範圍</b>（AI 才不會順手改別的地方）、<b>先說明再給程式</b>（你能檢查它有沒有看懂）。以後自己問 AI 時也照這三件事寫。</div>
@@ -585,6 +587,7 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
 
   <details class="stuck"><summary>卡住了？</summary><div><table>
     <tr><td>網頁還是說「還沒做」</td><td>確認已 push（備援：已存檔），再重新整理 /dev 網址。</td></tr>
+    <tr><td>（備援）AI 說它沒看到某個函式的內容、是自己猜的</td><td>到編輯器的 <code>Util.gs</code> 或 <code>Db.gs</code> 搜尋那個函式名稱，把整個函式複製貼給 AI，請它照真正的內容重寫。猜的參數常常不對，這種錯要等操作才會發現。</td></tr>
     <tr><td>入庫成功，但試算表沒有 StockMovements</td><td>AI 可能直接寫了試算表。請它改回用 <code>insertRow_</code> 和 <code>movement_</code>。這種錯不會跳出訊息，只能回表核對。</td></tr>
     <tr><td>改壞了／出現錯誤</td><td>照課前教的出錯回報四件事告訴 Agent，請它先找原因、不要直接改。<a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#project" target="_blank" rel="noopener">課前 02 專案管理 ↗</a></td></tr>
     <tr><td>時間到了沒做完</td><td>完成本段後可換存檔點（<a href="#swap">步驟</a>），直接接第 6 段。</td></tr>
