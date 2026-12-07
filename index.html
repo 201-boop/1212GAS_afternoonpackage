@@ -265,7 +265,7 @@ footer { padding: 40px 0 70px; color: var(--muted); font-size: 14px; }
       <li><input type="checkbox" data-k="toc-3" aria-label="第 3 段完成"><span class="min">3</span><a href="#s3">建立自己的試算表、推上去、打開網頁</a></li>
       <li><input type="checkbox" data-k="toc-4" aria-label="第 4 段完成"><span class="min">4</span><a href="#s4">入庫、搜尋、修改，取用、丟棄、盤點</a><span class="gets"><a class="get m-only" href="練習檔案/2-跟不上接第6段.zip" download>跟不上：2-跟不上接第6段.zip → 接第 6 段</a><span class="b-only"><a class="get" data-template="v1" href="#" target="_blank" rel="noopener">V1 範本</a></span></span></li>
       <li><input type="checkbox" data-k="toc-5" aria-label="第 5 段完成"><span class="min">5</span><a href="#s5">提醒規則與今日首頁</a></li>
-      <li><input type="checkbox" data-k="toc-6" aria-label="第 6 段完成"><span class="min">6</span><a href="#s6">購物清單：畫面與後端一起做</a><span class="gets"><a class="get m-only" href="練習檔案/3-跟不上接第7段（完成版）.zip" download>跟不上：3-跟不上接第7段（完成版）.zip → 接第 7 段</a><span class="b-only"><a class="get" data-template="v2" href="#" target="_blank" rel="noopener">V2 範本</a></span></span></li>
+      <li><input type="checkbox" data-k="toc-6" aria-label="第 6 段完成"><span class="min">6</span><a href="#s6">購物清單：認領、買回入庫</a><span class="gets"><a class="get m-only" href="練習檔案/3-跟不上接第7段（完成版）.zip" download>跟不上：3-跟不上接第7段（完成版）.zip → 接第 7 段</a><span class="b-only"><a class="get" data-template="v2" href="#" target="_blank" rel="noopener">V2 範本</a></span></span></li>
       <li><input type="checkbox" data-k="toc-7" aria-label="第 7 段完成"><span class="min">7</span><a href="#s7">部署正式版，用手機打開</a></li>
       <li><input type="checkbox" data-k="toc-8" aria-label="第 8 段完成"><span class="min">8</span><a href="#s8">兩個帳號與照片草稿（學員實作）</a></li>
       <li><input type="checkbox" data-k="toc-9" aria-label="第 9 段完成"><span class="min">9</span><a href="#s9">課後練手</a></li>
@@ -535,14 +535,30 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
   <div class="only-backup route">
     <ol class="steps">
       <li><b>複製整個檔案給 AI</b>在編輯器點 <code>Intake.gs</code> → <kbd>Ctrl</kbd>＋<kbd>A</kbd> 全選 → 複製。
-        <div class="prompt"><div class="label">貼給 AI 對話<button class="copy" type="button">複製</button></div><pre>我在做 Google Apps Script 的練習。下面是 Intake.gs 的全部內容。請照 intake_ 上方【練習】註解完成 intake_。
-規則：只回傳完整的 intake_ 函式（從 function 那一行到最後的右大括號）；不要改其他函式、不要新增函式；寫入只能用註解提到的 insertRow_，不要直接用 SpreadsheetApp。
-回傳程式前，先用三行白話說明你做了什麼。
+        <div class="prompt"><div class="label">貼給 AI 對話<button class="copy" type="button">複製</button></div><pre>我在做 Google Apps Script 的練習。下面是 Intake.gs 的全部內容。
+這段要做入庫、搜尋、修改，規則如下：
 
-<span class="fill">貼上 Intake.gs 全部內容</span></pre></div>
+【入庫】
+1. 可以新增物品，也可以替既有物品補貨；已封存的物品要先恢復才能補貨。
+2. 新物品的名稱、分類、單位必填。
+3. 一次 1 到 50 批。每批數量要大於 0，要選存放位置；效期、購買日期可不填，有填要是真實日期。
+4. 不同效期或位置分成不同批次，不合併。
+5. 每批都記一筆入庫異動紀錄；任何一筆有錯，整次都不寫入。
+【搜尋】
+6. 名稱、品牌、條碼、型號任一欄有關鍵字就列出，忽略前後空白、不分大小寫。
+7. 沒填關鍵字列出全部；原本的分類、位置、封存篩選要保留。
+【修改】
+8. 家人先改過同一物品時要擋下，不能蓋掉。
+9. 修改後的欄位一樣要通過檢查。
+10. 這個物品還有庫存時不能改單位。
+這一次只做 Intake.gs 裡的 intake_（對應【入庫】）。照規則完成。
+限制：只回傳完整的函式（從 function 那一行到最後的右大括號）；其他函式、其他檔案都不要動，不要新增函式。寫入只能用註解提到的 insertRow_，不要直接用 SpreadsheetApp。
+回傳程式前，先用白話說明你怎麼處理每一條規則（用規則編號對應）；回傳後再自己檢查一遍，哪一條沒做到就直接告訴我。
+
+<span class="fill">貼上 Intake.gs 全部內容</span></pre></div><div class="note">這個提示詞有三個部分：<b>規則清單</b>（驗收時就是核對這幾條）、<b>限制範圍</b>（AI 才不會順手改別的地方）、<b>先說明再給程式</b>（你能檢查它有沒有看懂）。以後自己問 AI 時也照這三件事寫。</div>
       </li>
       <li><b>只換那一個函式</b>在編輯器選取從【練習】註解到 <code>intake_</code> 最後的 <code>}</code>，貼上 AI 給的函式，<kbd>Ctrl</kbd>＋<kbd>S</kbd>。存檔時跳出紅字錯誤，代表大括號沒貼完整。</li>
-      <li><b>Inventory.gs 照做一次</b>把上面提示詞的 <code>Intake.gs</code> 換成 <code>Inventory.gs</code>、<code>intake_</code> 換成 <code>updateProduct_ 和 listProducts_</code>（請它回傳這兩個函式）。</li>
+      <li><b>Inventory.gs 照做一次</b>同一份提示詞：把「Intake.gs」換成「Inventory.gs」，「這一次只做」那行換成「這一次只做 Inventory.gs 裡的 listProducts_ 和 updateProduct_（對應【搜尋】【修改】）」，規則清單不變。</li>
     </ol>
   </div>
 
@@ -599,7 +615,28 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
     </ol>
   </div>
   <div class="only-backup route">
-    <p>照第 4 段的備援做法：複製 <code>Stock.gs</code> 全部內容給 AI，請它回傳完整的 <code>reduceStock_</code> 和 <code>adjust_</code> 兩個函式，替換後存檔。</p>
+    <ol class="steps">
+      <li><b>複製整個檔案給 AI</b>在編輯器點 <code>Stock.gs</code> → <kbd>Ctrl</kbd>＋<kbd>A</kbd> 全選 → 複製。
+        <div class="prompt"><div class="label">貼給 AI 對話<button class="copy" type="button">複製</button></div><pre>我在做 Google Apps Script 的練習。下面是 Stock.gs 的全部內容。
+這段要做取用、丟棄、盤點與防呆，規則如下：
+
+【取用、丟棄（規則相同）】
+1. 只扣指定的那一批，不動其他批次。
+2. 數量要大於 0；0、負數、空白都擋下。
+3. 超過這批庫存就擋下，提示「數量超過這個批次的庫存」，庫存不變。
+【盤點】
+4. 直接改成實際點到的數量。可以是 0，不能是負數。
+【共同】
+5. 家人先改過同一批時要擋下。
+6. 每次都記一筆異動紀錄：取用、丟棄記負數；盤點記「新數量 − 原數量」。
+這一次只做 Stock.gs 裡的 reduceStock_ 和 adjust_（對應【取用、丟棄】【盤點】）。照規則完成。
+限制：只回傳完整的函式（從 function 那一行到最後的右大括號）；其他函式、其他檔案都不要動，不要新增函式。
+回傳程式前，先用白話說明你怎麼處理每一條規則（用規則編號對應）；回傳後再自己檢查一遍，哪一條沒做到就直接告訴我。
+
+<span class="fill">貼上 Stock.gs 全部內容</span></pre></div>
+      </li>
+      <li><b>只換那兩個函式</b>替換後存檔，作法和上一個檔案相同。</li>
+    </ol>
   </div>
 
   <h3>親手驗收</h3>
@@ -652,7 +689,28 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
     </ol>
   </div>
   <div class="only-backup route">
-    <p>複製 <code>Rules.gs</code> 全部內容給 AI，請它回傳完整的 <code>classifyExpiry_</code> 和 <code>isLowStock_</code>。提示詞同第 4 段，函式名稱換掉即可。</p>
+    <ol class="steps">
+      <li><b>複製整個檔案給 AI</b>在編輯器點 <code>Rules.gs</code> → <kbd>Ctrl</kbd>＋<kbd>A</kbd> 全選 → 複製。
+        <div class="prompt"><div class="label">貼給 AI 對話<button class="copy" type="button">複製</button></div><pre>我在做 Google Apps Script 的練習。下面是 Rules.gs 的全部內容。
+這段要做效期與低庫存提醒，規則如下：
+
+【效期】
+1. 沒填效期：顯示「效期未填」，不算即期，也不算過期。
+2. 昨天以前到期：已過期。今天到期不算過期。
+3. 距離到期在提醒天數以內：即期。今天到期、剛好第 N 天都算。
+4. 提醒天數：食品 7、藥品 30、日用品 30、其他 14。食品先維持 7 天。
+5. 其他情況：正常。
+【低庫存】
+6. 沒填下限：不判斷。
+7. 庫存小於下限才提醒，剛好等於不提醒。
+這一次只做 Rules.gs 裡的 classifyExpiry_ 和 isLowStock_（對應【效期】【低庫存】）。照規則完成。
+限制：只回傳完整的函式（從 function 那一行到最後的右大括號）；其他函式、其他檔案都不要動，不要新增函式。
+回傳程式前，先用白話說明你怎麼處理每一條規則（用規則編號對應）；回傳後再自己檢查一遍，哪一條沒做到就直接告訴我。
+
+<span class="fill">貼上 Rules.gs 全部內容</span></pre></div>
+      </li>
+      <li><b>只換那兩個函式</b>替換後存檔。</li>
+    </ol>
   </div>
 
   <h3>親手驗收：準備邊界資料</h3>
@@ -676,10 +734,10 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
 <!-- 6 -->
 <section class="seg" id="s6">
 <div class="wrap">
-    <h2>6｜購物清單：畫面與後端一起做</h2>
+    <h2>6｜購物清單：認領、買回入庫</h2>
   <div class="progress-card focus"><div><b>已做好</b><span>入庫、取用、提醒與首頁</span></div><div><b>這段要做</b><span>購物認領、買回入庫</span></div><div><b>還缺</b><span>（課堂範圍內）無</span></div></div>
   <p class="lede">一筆購物需求會走過：待購買 → 購買中 → 已買回。同一筆只能一人認領；買回時直接入庫，按兩次也只能入庫一次。</p>
-  <div class="goal"><b>這一段要改</b><span>購物清單畫面、認領購物需求、確認買回</span></div>
+  <div class="goal"><b>這一段要改</b><span>認領購物需求、確認買回</span></div>
 
   <div class="only-main route">
     <ol class="steps">
@@ -698,15 +756,40 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
 7. 家人先改過同一筆時要擋下。
 8. 「是誰認領的」和「已經買回」要先檢查，再檢查有沒有被改過，使用者才看得到這兩句提示。
 
-照以上規則完成，並依 <code>docs/ui-guide.md</code> 完成 <code>ViewShopping.html</code> 與首頁兩個購物按鈕；其他功能不要動。完成後執行 node --test tests/shopping.test.js，全部要通過。給我看差異。這一步先不要 push。</pre></div>
+照以上規則完成，其他功能不要動。完成後執行 node --test tests/shopping.test.js，全部要通過。給我看差異。這一步先不要 push。</pre></div>
         <p>送出前先讀一遍規則，等下親手驗收就是在驗這幾條。</p>
         <div class="prompt"><div class="label">看過差異再貼：推上去、存檔<button class="copy" type="button">複製</button></div><pre>可以，請執行 clasp push -f；如果這個資料夾已經 git init，再用 Git 存檔。</pre></div>
       </li>
     </ol>
   </div>
   <div class="only-backup route">
-    <p>複製 <code>Shopping.gs</code> 全部內容給 AI，請它回傳完整的 <code>claimShopping_</code> 和 <code>confirmPurchase_</code>。</p>
+    <ol class="steps">
+      <li><b>複製整個檔案給 AI</b>在編輯器點 <code>Shopping.gs</code> → <kbd>Ctrl</kbd>＋<kbd>A</kbd> 全選 → 複製。
+        <div class="prompt"><div class="label">貼給 AI 對話<button class="copy" type="button">複製</button></div><pre>我在做 Google Apps Script 的練習。下面是 Shopping.gs 的全部內容。
+這段要做購物認領與確認買回，規則如下：
+
+【認領】
+1. 只有「待購買」可以認領；認領後變「購買中」，記下認領人。
+2. 別的家人已經認領時擋下，並顯示是誰認領的。
+3. 已買回、已取消的不能認領。
+【確認買回】
+4. 「待購買」或「購買中」才能確認買回；買到的東西直接入庫，需求變「已買回」。
+5. 已買回的再按一次：提示「這筆已買回，不能重複入庫」，庫存不再增加。
+6. 已取消的擋下。
+【共同】
+7. 家人先改過同一筆時要擋下。
+8. 「是誰認領的」和「已經買回」要先檢查，再檢查有沒有被改過，使用者才看得到這兩句提示。
+這一次只做 Shopping.gs 裡的 claimShopping_ 和 confirmPurchase_（對應【認領】【確認買回】【共同】）。照規則完成。
+限制：只回傳完整的函式（從 function 那一行到最後的右大括號）；其他函式、其他檔案都不要動，不要新增函式。
+回傳程式前，先用白話說明你怎麼處理每一條規則（用規則編號對應）；回傳後再自己檢查一遍，哪一條沒做到就直接告訴我。
+
+<span class="fill">貼上 Shopping.gs 全部內容</span></pre></div>
+      </li>
+      <li><b>只換那兩個函式</b>替換後存檔。</li>
+    </ol>
   </div>
+
+
 
   <h3>親手驗收</h3>
   <table class="verify">
