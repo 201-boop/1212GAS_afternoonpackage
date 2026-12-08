@@ -250,7 +250,7 @@ footer { padding: 40px 0 70px; color: var(--muted); font-size: 14px; }
 
 <nav class="jump" aria-label="章節">
   <div class="wrap">
-    <a href="#s1">1 成品</a><a href="#s2">2 指揮 Agent</a><a href="#s3">3 環境</a><a href="#s4">4 庫存</a><a href="#s5">5 規則</a><a href="#s6">6 購物</a><a href="#s7">7 部署</a><a href="#s8">8 兩帳號與照片</a><a href="#s9">9 課後練手</a><a href="#s10">附 實際開發</a>
+    <a href="#s1">1 成品</a><a href="#s2">2 指揮 Agent</a><a href="#s3">3 環境</a><a href="#s4">4 庫存</a><a href="#s5">5 規則</a><a href="#s6">6 購物</a><a href="#s7">7 部署</a><a href="#s8">8 兩個帳號</a><a href="#s9">9 照片辨識</a><a href="#s10">10 課後練手</a><a href="#s11">附 實際開發</a>
   </div>
 </nav>
 
@@ -258,7 +258,7 @@ footer { padding: 40px 0 70px; color: var(--muted); font-size: 14px; }
 <div class="wrap">
   <section class="today" id="toc" aria-labelledby="todayTitle">
     <h2 id="todayTitle">今天下午要處理</h2>
-    <p class="big"><b>9</b>段，做出一個自己的家庭網頁</p>
+    <p class="big"><b>10</b>段，做出一個自己的家庭網頁</p>
     <ol class="tl">
       <li><input type="checkbox" data-k="toc-1" aria-label="第 1 段完成"><span class="min">1</span><a href="#s1">看成品、看第一版怎麼誕生</a></li>
       <li><input type="checkbox" data-k="toc-2" aria-label="第 2 段完成"><span class="min">2</span><a href="#s2">第一次指揮 Agent：改一行提示字</a><span class="gets"><a class="get m-only" href="練習檔案/1-起始包.zip" download>起始包：1-起始包.zip</a><span class="b-only"><a class="get" data-template="v0" href="#" target="_blank" rel="noopener">V0 範本</a></span></span></li>
@@ -267,8 +267,9 @@ footer { padding: 40px 0 70px; color: var(--muted); font-size: 14px; }
       <li><input type="checkbox" data-k="toc-5" aria-label="第 5 段完成"><span class="min">5</span><a href="#s5">提醒規則與今日首頁</a></li>
       <li><input type="checkbox" data-k="toc-6" aria-label="第 6 段完成"><span class="min">6</span><a href="#s6">購物清單：認領、買回入庫</a><span class="gets"><a class="get m-only" href="練習檔案/3-跟不上接第7段（完成版）.zip" download>跟不上：3-跟不上接第7段（完成版）.zip → 接第 7 段</a><span class="b-only"><a class="get" data-template="v2" href="#" target="_blank" rel="noopener">V2 範本</a></span></span></li>
       <li><input type="checkbox" data-k="toc-7" aria-label="第 7 段完成"><span class="min">7</span><a href="#s7">部署正式版，用手機打開</a></li>
-      <li><input type="checkbox" data-k="toc-8" aria-label="第 8 段完成"><span class="min">8</span><a href="#s8">兩個帳號與照片草稿（學員實作）</a></li>
-      <li><input type="checkbox" data-k="toc-9" aria-label="第 9 段完成"><span class="min">9</span><a href="#s9">課後練手</a></li>
+      <li><input type="checkbox" data-k="toc-8" aria-label="第 8 段完成"><span class="min">8</span><a href="#s8">兩個帳號（學員實作）</a></li>
+      <li><input type="checkbox" data-k="toc-9" aria-label="第 9 段完成"><span class="min">9</span><a href="#s9">照片草稿辨識（學員實作）</a></li>
+      <li><input type="checkbox" data-k="toc-10" aria-label="第 10 段完成"><span class="min">10</span><a href="#s10">課後練手</a></li>
     </ol>
     <p class="list-note">打勾記進度。下載到的是做完第 4、5 段的版本。V1：直接接第 6 段。V2：直接接第 7 段。</p>
     <div class="swap" id="swap">
@@ -732,7 +733,7 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
   </table>
 
   <details class="stuck"><summary>卡住了？</summary><div><table><tr><td>改壞了／出現錯誤</td><td>照出錯回報四件事告訴 Agent，請它先找原因、不要直接改。<a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#project" target="_blank" rel="noopener">課前 02 專案管理 ↗</a></td></tr></table></div></details>
-  <div class="note">停點：全班四分之一以上沒完成核心流程時，老師會把第 8 段改成救援時間，兩個帳號與照片辨識改課後做。</div>
+  <div class="note">停點：全班四分之一以上沒完成核心流程時，老師會把第 8、9 段改成救援時間，兩個帳號與照片辨識改課後做。</div>
 </div>
 </section>
 
@@ -828,12 +829,19 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
 <!-- 8 -->
 <section class="seg" id="s8">
 <div class="wrap">
-  <h2>8｜兩個帳號與照片草稿（學員實作）</h2>
-  <p class="lede">先讓夥伴實際操作，再移除共用權限，最後才設定金鑰。被分享試算表的人有編輯權，可以打開綁定的 Apps Script 看到指令碼屬性裡的金鑰。</p>
-  <h3>8A｜兩個帳號</h3>
+  <h2>8｜兩個帳號（學員實作）</h2>
+  <p class="lede">先讓夥伴實際操作，再移除共用權限，下一段才設定金鑰。被分享試算表的人有編輯權，可以打開綁定的 Apps Script 看到指令碼屬性裡的金鑰。</p>
+  <p class="muted">背景知識：上午課程投影片講過「執行身分」與「誰能使用」怎麼搭配，見 <a class="pre" href="https://gas-dataflow-2026.liangrxdev.workers.dev/#31" target="_blank" rel="noopener">上午投影片第 31 頁 權限控制 ↗</a></p>
   <ol class="steps"><li><b>兩人一組互加</b>落單的人用自己的另一個 Google 帳號。對方會看到你的 Email、能編輯你的練習試算表；試算表只放虛構資料。</li><li><b>改部署設定</b>部署 → 管理部署作業 → 編輯 → 「誰可以存取」改「任何擁有 Google 帳戶的使用者」、版本選「新版本」→ 部署。</li><li><b>加入夥伴</b>管理後台 → 成員與權限 → 新增家庭成員；角色選「家庭成員」，不是「管理者」。</li><li><b>夥伴打開網址</b>把 /exec 網址傳給夥伴；第一次會要求授權。出現「Google 尚未驗證」時，確認是同組夥伴的網址才繼續。</li></ol>
   <table class="verify"><thead><tr><th>檢查</th><th>應該看到</th><th>不該看到</th><th>✓</th></tr></thead><tbody><tr><td>夥伴操作</td><td class="ok">夥伴看得到物品；扣一次數量後，你重新整理也同步</td><td class="no">夥伴看不到物品，或你這邊數量沒變</td><td class="chk"><input type="checkbox" data-k="s9-share" aria-label="完成"></td></tr><tr><td>夥伴的畫面</td><td class="ok">只有一般功能</td><td class="no">看得到管理功能</td><td class="chk"><input type="checkbox" data-k="s9-no-admin" aria-label="完成"></td></tr><tr><td>收尾 1：停用夥伴</td><td class="ok">夥伴重新整理被拒絕</td><td class="no">夥伴仍能使用</td><td class="chk"><input type="checkbox" data-k="s9-clean" aria-label="完成"></td></tr><tr><td>收尾 2：試算表「共用」</td><td class="ok">名單只剩自己</td><td class="no">名單裡還有夥伴</td><td class="chk"><input type="checkbox" data-k="s9-unshare" aria-label="完成"></td></tr><tr><td>收尾 3：部署</td><td class="ok">「誰可以存取」是「只有我自己」</td><td class="no">仍是「任何擁有 Google 帳戶的使用者」</td><td class="chk"><input type="checkbox" data-k="s9-private" aria-label="完成"></td></tr></tbody></table>
-  <h3>8B｜照片草稿辨識</h3>
+</div>
+</section>
+
+<!-- 9 -->
+<section class="seg" id="s9">
+<div class="wrap">
+  <h2>9｜照片草稿辨識（學員實作）</h2>
+  <p class="lede">要先完成第 8 段的三項收尾，才能設定金鑰。</p>
   <ol class="steps"><li><b>先確認收尾</b>試算表共用名單只剩自己。</li><li><b>設定金鑰</b>到 Google AI Studio 建立 API 金鑰，並確認這把金鑰的專案顯示 <b>Free tier</b>（只新增金鑰不會讓專案變免費）。再到 Apps Script「專案設定 → 指令碼屬性」新增 <code>GEMINI_API_KEY</code>。</li><li><b>設定模型</b>同一個指令碼屬性頁再新增 <code>GEMINI_MODEL</code>，值填 <code>gemini-3.5-flash-lite</code>（12/08 同事測試時可用；程式預設的 <code>gemini-2.5-flash</code> 當天回 404）。模型可用與否以 AI Studio 當下顯示為準。</li><li><b>辨識並確認</b>入庫頁選一張家用品照片 → 「辨識照片」→ 檢查草稿 → 「確認入庫」。</li></ol>
   <div class="warn">金鑰只貼在指令碼屬性；不貼給 Agent 或 AI 對話、不寫進程式、試算表、截圖或 Git。不要拍病人資料、人臉、地址；照片會送到 Gemini。免費額度與模型可用性以 AI Studio 當下顯示為準。</div>
   <ul class="list"><li><input type="checkbox" data-k="s9-draft" aria-label="完成"><span>草稿上的名稱、效期，和實物有沒有不一樣？哪一欄最常錯？</span></li><li><input type="checkbox" data-k="s9-unit" aria-label="完成"><span>草稿的「數量」有沒有把瓶身容量（例如 50 cL）當成瓶數？數量要填你實際入庫幾瓶，容量不等於瓶數。</span></li><li><input type="checkbox" data-k="s9-confirm" aria-label="完成"><span>沒有按「確認入庫」之前，試算表有沒有多資料？（應該沒有）</span></li><li><input type="checkbox" data-k="s9-key" aria-label="完成"><span>金鑰放在哪裡？（指令碼屬性，不在程式或試算表裡）</span></li></ul>
@@ -841,10 +849,10 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
 </div>
 </section>
 
-<!-- 9 -->
-<section class="seg" id="s9">
+<!-- 10 -->
+<section class="seg" id="s10">
 <div class="wrap">
-    <h2>9｜課後練手</h2>
+    <h2>10｜課後練手</h2>
   <ol class="steps">
     <li><b>收工</b><span class="m-only">請 Agent 更新 PROGRESS.md（收工提示詞見<a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#project" target="_blank" rel="noopener">課前 02 專案管理 ↗</a>）。想留存檔點，請它用 Git 存檔。</span><span class="b-only">把今天完成的項目和卡點寫下來，下次貼給 AI 當背景。</span></li>
   </ol>
@@ -853,7 +861,7 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
   <div class="magnets">
     <div class="magnet"><b>讓家人一起用</b>照第 8 段：改部署的「誰可以存取」、到「管理後台 → 成員與權限」加入家人，使用完要停用並確認共用已移除。</div>
     <div class="magnet"><b>家務待辦與保養</b>畫面已經在，試試每週家務與每 3 個月換濾心，看下一次日期怎麼排。</div>
-    <div class="magnet"><b>照片辨識</b>照第 8 段：先確認共用名單只剩自己，再把金鑰放進「專案設定 → 指令碼屬性」的 <code>GEMINI_API_KEY</code>。</div>
+    <div class="magnet"><b>照片辨識</b>照第 9 段：先確認共用名單只剩自己，再把金鑰放進「專案設定 → 指令碼屬性」的 <code>GEMINI_API_KEY</code>。</div>
     <div class="magnet"><b>換成你的題目</b>拿課前寫的 SPEC，把物品換成藥品、急救包或單位耗材。</div>
     <div class="magnet"><b>調整首頁排序</b><p>讓首頁的「低庫存」排在「即期」前面：只改 <code>DEFAULT_RULES.homePriority</code> 陣列的順序，所有代碼都要保留。改完看首頁「先處理這些」的順序。</p></div>
   </div>
@@ -864,7 +872,7 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
 </div>
 </section>
 <!-- 附 -->
-<section class="seg" id="s10">
+<section class="seg" id="s11">
 <div class="wrap">
     <h2>附｜今天的練習和實際開發差在哪</h2>
   <p class="lede">今天是模擬專案：起始包已經有現成的程式檔和測試檔。實際開發多半要自己準備。</p>
