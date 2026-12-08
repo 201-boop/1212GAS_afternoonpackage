@@ -263,8 +263,8 @@ footer { padding: 40px 0 70px; color: var(--muted); font-size: 14px; }
       <li><input type="checkbox" data-k="toc-1" aria-label="第 1 段完成"><span class="min">1</span><a href="#s1">看成品、看第一版怎麼誕生</a></li>
       <li><input type="checkbox" data-k="toc-2" aria-label="第 2 段完成"><span class="min">2</span><a href="#s2">第一次指揮 Agent：改一行提示字</a><span class="gets"><a class="get m-only" href="練習檔案/1-起始包.zip" download>起始包：1-起始包.zip</a><span class="b-only"><a class="get" data-template="v0" href="#" target="_blank" rel="noopener">V0 範本</a></span></span></li>
       <li><input type="checkbox" data-k="toc-3" aria-label="第 3 段完成"><span class="min">3</span><a href="#s3">建立自己的試算表、推上去、打開網頁</a></li>
-      <li><input type="checkbox" data-k="toc-4" aria-label="第 4 段完成"><span class="min">4</span><a href="#s4">入庫、搜尋、修改，取用、丟棄、盤點</a><span class="gets"><a class="get m-only" href="練習檔案/2-跟不上接第6段.zip" download>跟不上：2-跟不上接第6段.zip → 接第 6 段</a><span class="b-only"><a class="get" data-template="v1" href="#" target="_blank" rel="noopener">V1 範本</a></span></span></li>
-      <li><input type="checkbox" data-k="toc-5" aria-label="第 5 段完成"><span class="min">5</span><a href="#s5">提醒規則與今日首頁</a></li>
+      <li><input type="checkbox" data-k="toc-4" aria-label="第 4 段完成"><span class="min">4</span><a href="#s4">入庫、搜尋、修改，取用、丟棄、盤點</a></li>
+      <li><input type="checkbox" data-k="toc-5" aria-label="第 5 段完成"><span class="min">5</span><a href="#s5">提醒規則與今日首頁</a><span class="gets"><a class="get m-only" href="練習檔案/2-跟不上接第6段.zip" download>跟不上：2-跟不上接第6段.zip → 接第 6 段</a><span class="b-only"><a class="get" data-template="v1" href="#" target="_blank" rel="noopener">V1 範本</a></span></span></li>
       <li><input type="checkbox" data-k="toc-6" aria-label="第 6 段完成"><span class="min">6</span><a href="#s6">購物清單：認領、買回入庫</a><span class="gets"><a class="get m-only" href="練習檔案/3-跟不上接第7段（完成版）.zip" download>跟不上：3-跟不上接第7段（完成版）.zip → 接第 7 段</a><span class="b-only"><a class="get" data-template="v2" href="#" target="_blank" rel="noopener">V2 範本</a></span></span></li>
       <li><input type="checkbox" data-k="toc-7" aria-label="第 7 段完成"><span class="min">7</span><a href="#s7">部署正式版，用手機打開</a></li>
       <li><input type="checkbox" data-k="toc-8" aria-label="第 8 段完成"><span class="min">8</span><a href="#s8">兩個帳號（學員實作）</a></li>
@@ -593,7 +593,7 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
     <tr><td>（備援）AI 說它沒看到某個函式的內容、是自己猜的</td><td>到編輯器的 <code>Util.gs</code> 或 <code>Db.gs</code> 搜尋那個函式名稱，把整個函式複製貼給 AI，請它照真正的內容重寫。猜的參數常常不對，這種錯要等操作才會發現。</td></tr>
     <tr><td>入庫成功，但試算表沒有 StockMovements</td><td>AI 可能直接寫了試算表。請它改回用 <code>insertRow_</code> 和 <code>movement_</code>。這種錯不會跳出訊息，只能回表核對。</td></tr>
     <tr><td>改壞了／出現錯誤</td><td>照課前教的出錯回報四件事告訴 Agent，請它先找原因、不要直接改。<a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#project" target="_blank" rel="noopener">課前 02 專案管理 ↗</a></td></tr>
-    <tr><td>時間到了沒做完</td><td>完成本段後可換存檔點（<a href="#swap">步驟</a>），直接接第 6 段。</td></tr>
+    <tr><td>時間到了沒做完</td><td>先舉手找助教，接著做第 5 段；第 5 段結束後再換存檔點（<a href="#swap">步驟</a>）。</td></tr>
   </table></div></details>
   <h3>第二輪：取用、丟棄、盤點與防呆</h3>
   <p class="lede">庫存不直接改數字，每次變動都在 StockMovements 多記一筆。防呆要在後端：庫存不能扣成負數。</p>
@@ -656,9 +656,8 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
       <tr><td>回試算表 StockMovements</td><td class="ok">新增三列：<code>consume</code> −1、<code>adjust</code> +2、<code>discard</code> −1</td><td class="no">超額那次也留下紀錄；Batches 出現負數</td><td class="chk"><input type="checkbox" data-k="s5-sheet" aria-label="完成"></td></tr>
     </tbody>
   </table>
-  <div class="note">停點：入庫、搜尋、修改、取用都要過。沒過的，下一段開始前換存檔點。</div>
+  <div class="note">停點：入庫、搜尋、修改、取用都要過。沒過的，先舉手找助教；第 5 段結束後可換存檔點。</div>
   <details class="stuck"><summary>卡住了？</summary><div><table><tr><td>改壞了／出現錯誤</td><td>照出錯回報四件事告訴 Agent，請它先找原因、不要直接改。<a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#project" target="_blank" rel="noopener">課前 02 專案管理 ↗</a></td></tr></table></div></details>
-  <p class="behind">跟不上？<a href="練習檔案/2-跟不上接第6段.zip" download>下載 2-跟不上接第6段.zip</a>，下一段開始前照<a href="#swap">換存檔點的步驟</a>做，直接接第 6 段。</p>
 </div>
 </section>
 
@@ -734,6 +733,7 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
 
   <details class="stuck"><summary>卡住了？</summary><div><table><tr><td>改壞了／出現錯誤</td><td>照出錯回報四件事告訴 Agent，請它先找原因、不要直接改。<a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#project" target="_blank" rel="noopener">課前 02 專案管理 ↗</a></td></tr></table></div></details>
   <div class="note">停點：全班四分之一以上沒完成核心流程時，老師會把第 8、9 段改成救援時間，兩個帳號與照片辨識改課後做。</div>
+  <p class="behind">跟不上？<a href="練習檔案/2-跟不上接第6段.zip" download>下載 2-跟不上接第6段.zip</a>，照<a href="#swap">換存檔點的步驟</a>做，直接接第 6 段。</p>
 </div>
 </section>
 
