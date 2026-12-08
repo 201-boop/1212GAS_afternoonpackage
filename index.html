@@ -357,7 +357,7 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
       <li><b>建立試算表與 Apps Script，接上資料夾</b><p>用上課帳號開 sheets.new（Chrome 掛多組帳號請開無痕模式；只掛一組先確認是上課帳號）→ 命名 → 「擴充功能 → Apps Script」→ 齒輪「專案設定」→ 複製「指令碼 ID」。</p><div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>請建立 .clasp.json，scriptId 用【<span class="fill">貼上你的指令碼 ID</span>】，rootDir 設成 src。先不要 push。</pre></div><p>做法和第 3 段一樣。不用 <code>clasp create</code>，因為它會另外建一個沒綁試算表的專案。</p></li>
       <li><b>排功能順序，決定第一版只做什麼</b><div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>請讀 SPEC.md，把功能排成開發順序。第一版只做「畫面＋資料表＋初始化」：每個頁面都打得開、資料表欄位建好、有一個 setupSpreadsheet 函式能建好所有分頁；其他功能的按鈕先顯示「這個功能還沒做」。把其餘功能依順序寫進 PROGRESS.md 的「還缺功能」。先給我看順序，不要寫程式。</pre></div></li>
       <li><b>叫 Agent 做第一版</b><div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>照 SPEC.md 和剛才的順序做第一版。先列出你要建立的檔案清單和每個檔的用途，等我同意再動手。做完寫本機測試，執行 node --test，告訴我通過幾項、失敗幾項，給我看改了哪些檔。先不要 push。</pre></div><p>檔案清單太長（例如超過 15 個檔），請它先砍到最少。</p></li>
-      <li><b>推上去、初始化、打開網頁</b><a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#setup" target="_blank" rel="noopener">課前 04 環境準備 ↗</a><div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>可以，請執行 clasp push -f，告訴我推了幾個檔、有沒有錯誤。</pre></div><p>之後照第 3 段「主線+備援 兩條路線接著都做」：執行 setupSpreadsheet → 授權 → 測試部署拿 /dev 網址。</p></li>
+      <li><b>推上去、初始化、打開網頁</b><a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#setup" target="_blank" rel="noopener">課前 04 環境準備 ↗</a><div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>可以，請執行 clasp push -f，告訴我推了幾個檔、有沒有錯誤。</pre></div><p>之後照第 3 段「主線+備援 兩條路線接著都做」：先點左側 Setup.gs，再執行 setupSpreadsheet → 授權 → 測試部署拿 /dev 網址。</p></li>
       <li><b>收工：記下做好了什麼、還缺什麼</b><a class="pre" href="https://lcctaiwan.github.io/household-platform/preclass/#project" target="_blank" rel="noopener">課前 02 專案管理 ↗</a><div class="prompt"><div class="label">貼給 Agent<button class="copy" type="button">複製</button></div><pre>收工。請更新 PROGRESS.md：已完成功能、還缺功能、下一步；更新 CHANGELOG.md；然後，如果這個資料夾已經 git init，再用 Git 存檔，說明寫「第一版：畫面與資料表」。</pre></div><p>下次開新對話，用第 2 段的開工提示詞，Agent 就會說出已做好、還缺、下一步。</p></li>
     </ol>
     <table class="verify"><thead><tr><th>操作</th><th>應該看到</th><th>不該看到</th><th>✓</th></tr></thead><tbody>
@@ -465,10 +465,11 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
 
   <h3>主線+備援 兩條路線接著都做</h3>
   <ol class="steps">
-    <li><b>執行初始化</b>編輯器上方的函式選單選 <code>setupSpreadsheet</code> → 按「執行」。
+    <li><b>執行初始化</b>先點左側檔案清單的 <code>Setup.gs</code>（停在別的檔案時，上方選單找不到它），再從上方函式選單選 <code>setupSpreadsheet</code> → 按「執行」。
       <ul>
         <li>跳出「需要授權」→ 選你的上課帳號。</li>
         <li>出現「Google 尚未驗證這個應用程式」→「進階」→「前往 智慧家庭練習（不安全）」→「允許」。這是你自己的副本，所以會有這個警告。</li>
+        <li>授權可能有兩次：執行初始化時一次，第一次打開網頁時可能再一次。編輯器顯示「Waiting for authorization」時等一下；最後以首頁真的載入為準。</li>
         <li>下方執行記錄出現「執行完畢」才算成功；出現紅色錯誤文字就是失敗，把錯誤文字貼給 AI，請它先找原因。</li>
       </ul>
     </li>
@@ -567,6 +568,7 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
   <h3>親手驗收</h3>
   <p>重新整理 /dev 網址，照順序做。日期以「今天」算，12/12 上課時「今天＋3 天」就是 12/15。<strong class="m-only">本機測試通過不算完成，下表要在網頁和試算表親手核對。</strong></p>
   <p><b>照這組資料填</b>（後面段落會接著用）。「今天＋3」指今天往後 3 天。</p>
+  <p class="muted">測試「不該入庫」的情況（例如數量填 0）後，若要切去別的頁面，會跳出「入庫草稿尚未儲存，確定離開嗎？」。這是正常保護，選「離開」就好。</p>
   <ul class="list">
     <li>鮮乳：食品、瓶、冰箱。第一批 1 瓶、效期今天＋3；第二批 2 瓶、效期今天＋13。最低可用庫存 2</li>
     <li>洗衣精：日用品、瓶、1 瓶、儲藏櫃、效期不填。最低可用庫存 2</li>
@@ -648,7 +650,7 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
     <tbody>
       <tr><td>鮮乳卡片按「－」一次</td><td class="ok">變 2 瓶；查看與修改裡，效期較早（今天＋3）那批變 0，較晚那批仍是 2</td><td class="no">扣到較晚那一批</td><td class="chk"><input type="checkbox" data-k="s5-quick" aria-label="完成"></td></tr>
       <tr><td>鮮乳較晚那批 → 登記取用 → 本次數量 5</td><td class="ok">「數量超過這個批次的庫存」；你填的 5 還在；數量仍是 2</td><td class="no">數量變成 −3</td><td class="chk"><input type="checkbox" data-k="s5-over" aria-label="完成"></td></tr>
-      <tr><td>本次數量填 0 或 −1</td><td class="ok">提示數量必須大於零，數量不變</td><td class="no">送出成功</td><td class="chk"><input type="checkbox" data-k="s5-neg" aria-label="完成"></td></tr>
+      <tr><td>本次數量填 0 或 −1</td><td class="ok">被擋下，數量不變。提示可能是瀏覽器的「值必須大於或等於 0.000001」，也可能是「數量必須大於零」，兩種都算對</td><td class="no">送出成功</td><td class="chk"><input type="checkbox" data-k="s5-neg" aria-label="完成"></td></tr>
       <tr><td>衛生紙 → 盤點 → 盤點後數量 3；再登記丟棄 1</td><td class="ok">先變 3 串，再變 2 串</td><td class="no">「還沒做：盤點」</td><td class="chk"><input type="checkbox" data-k="s5-adjust" aria-label="完成"></td></tr>
       <tr><td>回試算表 StockMovements</td><td class="ok">新增三列：<code>consume</code> −1、<code>adjust</code> +2、<code>discard</code> −1</td><td class="no">超額那次也留下紀錄；Batches 出現負數</td><td class="chk"><input type="checkbox" data-k="s5-sheet" aria-label="完成"></td></tr>
     </tbody>
@@ -816,8 +818,9 @@ PROGRESS.md：分「已完成功能／還缺功能／下一步」三段，目前
   <h2>7｜部署正式版，用手機打開</h2>
   <div class="progress-card focus"><div><b>已做好</b><span>課堂範圍的功能全部做好</span></div><div><b>這段要做</b><span>部署成手機打得開的正式網址</span></div><div><b>還缺</b><span>兩個帳號與照片辨識</span></div></div>
   <p class="lede">/dev 只給自己測試。拿到 /exec 正式網址，手機才打得開。</p>
-  <ol class="steps"><li><b>新增部署作業</b>Apps Script 右上角「部署 → 新增部署作業」→ 齒輪選「網頁應用程式」。</li><li><b>填三個欄位</b><table class="tbl"><tr><th>說明</th><td>課堂版</td></tr><tr><th>執行身分</th><td>存取網頁應用程式的使用者</td></tr><tr><th>誰可以存取</th><td>只有我自己</td></tr></table></li><li><b>部署、複製網址</b>按「部署」→ 複製結尾是 <code>/exec</code> 的網址。</li><li><b>傳到手機</b>寄給自己或用 LINE 傳給自己。手機瀏覽器要登入<strong>同一個</strong>上課帳號，第一次打開要再授權一次。</li><li><b>手機加入主畫面</b>iPhone 用 Safari：分享 → 「加入主畫面」。Android 用 Chrome：右上角「⋮」→ 「加到主畫面」。這只是捷徑，不會離線或推播。</li></ol>
-  <table class="verify"><thead><tr><th>檢查</th><th>應該看到</th><th>不該看到</th><th>✓</th></tr></thead><tbody><tr><td>手機開 /exec</td><td class="ok">你的物品、首頁提醒；按「－」能扣數量</td><td class="no">「你不是這個家庭的成員」（手機帳號不同）</td><td class="chk"><input type="checkbox" data-k="s8-phone" aria-label="完成"></td></tr><tr><td>電腦和手機各看一次首頁</td><td class="ok">數字一樣</td><td class="no">手機是舊版畫面</td><td class="chk"><input type="checkbox" data-k="s8-same" aria-label="完成"></td></tr></tbody></table>
+  <ol class="steps"><li><b>先重新整理編輯器，確認是完成版</b>把舊的編輯器分頁都關掉，重新開一個（舊分頁可能存著舊內容，部署時蓋回去）。打開 <code>Rules.gs</code>，<code>classifyExpiry_</code> 要有判斷即期、過期的程式，不是只回傳 <code>'unknown'</code> 的空殼。</li><li><b>新增部署作業</b>Apps Script 右上角「部署 → 新增部署作業」→ 齒輪選「網頁應用程式」。</li><li><b>填三個欄位</b><table class="tbl"><tr><th>說明</th><td>課堂版</td></tr><tr><th>執行身分</th><td>存取網頁應用程式的使用者</td></tr><tr><th>誰可以存取</th><td>只有我自己</td></tr></table></li><li><b>部署、複製網址</b>按「部署」→ 複製結尾是 <code>/exec</code> 的網址。</li><li><b>傳到手機</b>寄給自己或用 LINE 傳給自己。手機瀏覽器要登入<strong>同一個</strong>上課帳號，第一次打開要再授權一次。</li><li><b>手機加入主畫面</b>iPhone 用 Safari：分享 → 「加入主畫面」。Android 用 Chrome：右上角「⋮」→ 「加到主畫面」。這只是捷徑，不會離線或推播。</li></ol>
+  <table class="verify"><thead><tr><th>檢查</th><th>應該看到</th><th>不該看到</th><th>✓</th></tr></thead><tbody><tr><td>部署後立刻看首頁（先用電腦）</td><td class="ok">今日、即期、過期的數字和部署前的 /dev 一樣</td><td class="no">提醒全部變 0（程式可能退回起始版）</td><td class="chk"><input type="checkbox" data-k="s8-after" aria-label="完成"></td></tr><tr><td>手機開 /exec</td><td class="ok">你的物品、首頁提醒；按「－」能扣數量</td><td class="no">「你不是這個家庭的成員」（手機帳號不同）</td><td class="chk"><input type="checkbox" data-k="s8-phone" aria-label="完成"></td></tr><tr><td>電腦和手機各看一次首頁</td><td class="ok">數字一樣</td><td class="no">手機是舊版畫面</td><td class="chk"><input type="checkbox" data-k="s8-same" aria-label="完成"></td></tr></tbody></table>
+  <div class="warn"><b>部署後提醒歸零：</b>先關掉所有舊的編輯器分頁，把完成版重推上去（主線：<code>clasp push -f</code>），再「管理部署作業 → 編輯 → 版本選新版本 → 部署」。資料在試算表裡，不會不見。</div>
   <div class="warn"><b>之後更新程式檔：</b>部署 → 管理部署作業 → 編輯（鉛筆）→ 版本選「新版本」→ 部署。這樣才會保留原網址，只換版本；不要用「新增部署作業」，那會得到另一個網址。</div>
 </div>
 </section>
